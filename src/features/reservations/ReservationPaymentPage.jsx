@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { CircleCheck, Clock3 } from 'lucide-react';
+import { CircleCheck, Clock3, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MobileBrand } from '../../components/mobile/MobileNavigation';
 import { peso, reservationDate, reservationRequest } from './reservationService';
 import '../marketplace/styles/ListingDetailsPage.css';
 import './ReservationPaymentPage.css';
+import { downloadReservationReceiptImage } from './receiptImage';
 
 const reservationIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -62,7 +63,7 @@ export default function ReservationPaymentPage({ reservationId, onBrowse }) {
   } else if (!error) {
     if (reservation?.status === 'payment_review') message = 'Your payment was received and the reservation needs review.';
     else if (expired) message = 'This checkout expired before ByteSaver confirmed a payment.';
-    else if (pending) message = 'Payment confirmation is still pending. You can check again or open My Reservations.';
+    else if (pending) message = 'We’re waiting for payment confirmation. Check again here or view My Reservations.';
     else message = 'ByteSaver couldn’t confirm a payment for this reservation.';
   }
 
@@ -81,7 +82,7 @@ export default function ReservationPaymentPage({ reservationId, onBrowse }) {
             <div><dt>Reservation fee paid</dt><dd>{peso.format(reservation.fee)}</dd></div>
             <div><dt>Payment reference</dt><dd>{reservation.xendit_payment_id}</dd></div>
             <div><dt>Hold expiry</dt><dd>{reservationDate.format(new Date(reservation.expires_at))} (Philippine time)</dd></div>
-            {reservation.status === 'reserved' && !expired && <div><dt>Pay seller directly</dt><dd>{peso.format(reservation.item_price)}</dd></div>}
+            {reservation.status === 'reserved' && !expired && <div><dt>Item price</dt><dd>{peso.format(reservation.item_price)}</dd></div>}
           </dl>
         )}
         <div className="payment-result-actions">
@@ -89,6 +90,12 @@ export default function ReservationPaymentPage({ reservationId, onBrowse }) {
           <Link to={confirmed ? `/reservations?reservation=${reservation.id}` : '/reservations'}>
             {confirmed ? 'View Reservation' : 'My Reservations'}
           </Link>
+          {confirmed && (
+            <button className="payment-result-download" type="button" onClick={() => downloadReservationReceiptImage(reservation, peso.format, reservationDate.format)}>
+              <Download aria-hidden="true" size={17} />
+              Download receipt (PNG)
+            </button>
+          )}
           <button type="button" onClick={onBrowse}>Back to Marketplace</button>
         </div>
       </section>

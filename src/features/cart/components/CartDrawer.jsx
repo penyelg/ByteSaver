@@ -6,9 +6,8 @@ import '../styles/CartDrawer.css';
 export default function CartDrawer({ cartItems, onRemoveFromCart, onViewListing, onClose }) {
   return (
     <ShopDialog title="Your cart" className="shop-cart" onClose={onClose}>
-        <p className="shop-help">Keep your next upgrades in one place.</p>
         {cartItems.length === 0 ? (
-          <div className="cart-empty"><ShoppingBag aria-hidden="true" /><p>Your cart is empty.</p><small>Add a listing to keep it here.</small></div>
+          <div className="cart-empty"><ShoppingBag aria-hidden="true" /><p>Your cart is empty.</p><small>Browse the marketplace and add a listing.</small></div>
         ) : (
           <>
             <div className="cart-items">

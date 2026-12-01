@@ -107,7 +107,7 @@ export default function AuthForm({ mode }) {
       return
     }
     if (emailInput.current?.validity.typeMismatch || !isValidEmailAddress(normalizedEmail)) {
-      setNotice({ type: 'error', text: 'Enter a valid email address with a domain ending, such as name@example.com.' })
+      setNotice({ type: 'error', text: 'Enter a valid email address, such as name@example.com.' })
       return
     }
     if (!password) {

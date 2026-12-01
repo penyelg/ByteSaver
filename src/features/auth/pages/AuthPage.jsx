@@ -41,11 +41,11 @@ export default function AuthPage() {
         >
           <div className="form-wrap">
             <div className="form-heading">
-              <h1>{mode === "login" ? "Your next upgrade starts here." : "Join ByteSaver."}</h1>
+              <h1>{mode === "login" ? "Shop pre-owned hardware in Isabel." : "Create your ByteSaver account."}</h1>
               <p>
                 {mode === "login"
                   ? "Sign in to browse pre-owned hardware and manage your listings."
-                  : "One account to buy and sell pre-owned hardware."}
+                  : "Buy and sell pre-owned hardware with one account."}
               </p>
             </div>
             <AuthModeSwitch mode={mode} />

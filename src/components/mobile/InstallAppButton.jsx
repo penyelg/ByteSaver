@@ -46,8 +46,8 @@ export default function InstallAppButton() {
 
   return (
     <>
-      <button type="button" onClick={install}>
-        <Download aria-hidden="true" /> Install ByteSaver <ChevronRight aria-hidden="true" />
+      <button className="install-app-button" type="button" onClick={install}>
+        <Download aria-hidden="true" /> Install ByteSaver <ChevronRight className="install-app-arrow" aria-hidden="true" />
       </button>
       {showInstructions && (
         <ShopDialog title="Install ByteSaver" onClose={() => setShowInstructions(false)}>

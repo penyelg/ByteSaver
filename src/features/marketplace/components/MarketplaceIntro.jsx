@@ -10,19 +10,19 @@ export default function MarketplaceIntro({ onSell, listing, onViewListing }) {
           <span className="section-index">● MARKETPLACE / 01</span>
         </div>
         <h1>
-          Your next upgrade
+          Find parts for
           <br />
-          <em>starts here.</em>
+          <em>your next build.</em>
         </h1>
         <p>
-          Find pre-owned hardware for your next build.
+          Browse pre-owned hardware from sellers in Isabel.
         </p>
         <div className="intro-actions">
           <a className="primary-action" href="#recent-deals">
-            ⚡ EXPLORE HARDWARE
+            EXPLORE HARDWARE
           </a>
           <button className="secondary-action" type="button" onClick={onSell}>
-            ＋ LIST YOUR GEAR
+            LIST HARDWARE
           </button>
         </div>
       </div>

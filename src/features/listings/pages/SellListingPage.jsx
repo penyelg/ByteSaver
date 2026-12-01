@@ -202,7 +202,7 @@ export default function SellListingPage({ session, onBack }) {
         <div className="sell-page-heading">
           <div>
             <h1 id="sell-step-title" tabIndex={-1}>{['Sell an item', 'Item details', 'Review your listing'][step]}</h1>
-            <p>{['Start with a clear photo of your hardware.', 'Help buyers find the right upgrade.', 'Check everything before submitting.'][step]}</p>
+            <p>{['Add a clear photo of the item.', 'Enter the brand, model, category, and price.', 'Review the details before submitting.'][step]}</p>
           </div>
           <span className="sell-page-status">● READY TO LIST</span>
         </div>
@@ -227,7 +227,7 @@ export default function SellListingPage({ session, onBack }) {
               <img src={imagePreview} alt="Selected product preview" />
             </div>
           )}
-          <p className="shop-help listing-form-wide">Show the condition clearly. You can describe any wear and included accessories in the next step.</p>
+          <p className="shop-help listing-form-wide">Show the item’s condition. Add details about wear and included accessories on the next step.</p>
           </fieldset>
           <fieldset className="shop-form-stage" hidden={step !== 1} disabled={step !== 1 || saving}>
           <legend className="shop-sr-only">Item details</legend>
@@ -326,7 +326,7 @@ export default function SellListingPage({ session, onBack }) {
             <dl className="shop-costs"><div><dt>Category</dt><dd>{form.category}</dd></div><div><dt>Condition</dt><dd>{form.condition}</dd></div>{selectedSpecs.filter((spec) => specs[spec.spec_key]).map((spec) => <div key={spec.spec_key}><dt>{spec.label}</dt><dd>{specs[spec.spec_key]}</dd></div>)}</dl>
             <p className="shop-review-description">{form.description}</p>
             <div className="shop-review-notice"><ShieldCheck aria-hidden="true" /><p><strong>Ready for review</strong>An administrator will check your listing before it appears in Browse.</p></div>
-            <p className="shop-help">By submitting, you accept paid reservations and share your profile phone number with the buyer during their confirmed hold. The buyer pays the item price directly to you.</p>
+            <p className="shop-help">By submitting, you agree to accept reservations. During a confirmed hold, buyers can see your profile phone number. Buyers pay you directly for the item.</p>
           </div>}
           <div className="shop-form-actions listing-form-wide">
             {step > 0 && <button className="shop-secondary" type="button" disabled={saving} onClick={() => { setNotice(''); setStep((current) => current - 1); }}>Back</button>}

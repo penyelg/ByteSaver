@@ -26,3 +26,11 @@ export function fetchMarketplacePage(client, { page, query, activeCategory, sort
     .range((page - 1) * BROWSE_PAGE_SIZE, page * BROWSE_PAGE_SIZE - 1);
   return signal ? request.abortSignal(signal) : request;
 }
+
+export function fetchMarketplaceListing(client, id, signal) {
+  // Use the same protected marketplace RPC as browse so held or sold items
+  // stay hidden even when someone opens an old listing URL directly.
+  let request = client.rpc('browse_marketplace_listings')
+    .select(LISTING_DISPLAY_FIELDS).eq('id', id).maybeSingle();
+  return signal ? request.abortSignal(signal) : request;
+}
