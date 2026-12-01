@@ -52,3 +52,4 @@
 
 .member-account-links svg { width: 20px; color: #6aff83; }
 .member-account-links a svg:last-child { margin-left: auto; }
+.member-account-links .install-app-arrow { flex: none; width: 18px; height: 18px; margin-left: auto; }

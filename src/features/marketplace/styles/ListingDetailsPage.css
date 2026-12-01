@@ -4,8 +4,6 @@
   overflow: hidden;
   padding: 36px 6vw 90px;
   background-color: #07100e;
-  background-image: linear-gradient(rgba(155,181,167,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(155,181,167,.035) 1px, transparent 1px);
-  background-size: 24px 24px;
   color: #e9f0ed;
 }
 

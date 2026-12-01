@@ -99,7 +99,7 @@ export default function IdentityReviewPage({ session, onDecision, initialSubmiss
             <td><button type="button" className="admin-secondary-button" aria-pressed={selected?.id === row.id} aria-label={`Review ${row.full_name}`} disabled={saving} onClick={() => { setError(''); setSelected({ ...row }); document.getElementById('identity-review-detail')?.focus(); }}>Review</button></td>
           </tr>)}</tbody>
         </table></div> : <p className="admin-empty">No submissions in this queue.</p>}
-        {rows.length === 100 && <p className="admin-review-help">Showing the first 100 submissions. Review pending accounts and refresh for more.</p>}
+        {rows.length === 100 && <p className="admin-review-help">Showing 100 submissions. Review these, then refresh the queue to load more.</p>}
       </div>
       <section className="review-detail" id="identity-review-detail" tabIndex={-1} aria-label="Submission details">{selected ? <>
         <div className="admin-identity-applicant-heading">
@@ -126,7 +126,7 @@ export default function IdentityReviewPage({ session, onDecision, initialSubmiss
         </div> : <p className="admin-review-help">Private photo preview is unavailable or loading.</p>}
         {selected.status === 'pending_review' ? selected.user_id === session.user.id ? <p className="admin-review-notice">You cannot review your own submission. Another administrator must review it.</p> :
           <form className="admin-review-form" onSubmit={(event) => decide(event, 'approved')}>
-            <label>Review note<textarea rows={2} value={reason} onChange={(event) => setReason(event.target.value)} required minLength={3} maxLength={1000} disabled={saving} placeholder="Record your assessment. For rejection, explain what the applicant must correct." /></label>
+            <label>Review note<textarea rows={2} value={reason} onChange={(event) => setReason(event.target.value)} required minLength={3} maxLength={1000} disabled={saving} placeholder="Add a note. If you reject the ID, explain what the applicant should fix." /></label>
             <div className="admin-review-actions"><button className="admin-review-submit" disabled={saving || !photo} type="submit">{saving ? 'Saving…' : 'Approve account'}</button>
               <button className="admin-review-secondary review-reject" disabled={saving || !photo} type="button" onClick={(event) => decide(event, 'rejected')}>Reject submission</button></div>
           </form> : <div className="admin-review-notice"><strong>{selected.status.toUpperCase()}</strong><p>{selected.review_reason}</p><small>Reviewed {new Date(selected.reviewed_at).toLocaleString()} · Reviewer {selected.reviewed_by}</small></div>}

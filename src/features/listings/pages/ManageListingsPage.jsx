@@ -103,9 +103,9 @@ export default function ManageListingsPage({ sellerId, onBack, onSell }) {
           <Link to="/reservations">Reservations <ArrowUpRight aria-hidden="true" /></Link>
         </nav>
         <header className="seller-heading">
-          <div><span className="seller-eyebrow">YOUR SELLER SPACE</span><h1 id="seller-heading">My listings</h1></div>
+          <div><h1 id="seller-heading">My listings</h1></div>
           <button className="shop-primary" type="button" onClick={onSell}><Plus aria-hidden="true" /> Create listing</button>
-          <p>Keep your hardware ready for its next owner.</p>
+          <p>Create a listing or update one you’ve already posted.</p>
         </header>
         {listings && <>
           <div className="seller-summary" role="group" aria-label="Listing status summary">
@@ -122,7 +122,7 @@ export default function ManageListingsPage({ sellerId, onBack, onSell }) {
         {error && !editing && <p className="sell-notice sell-notice--error" role="alert">{error}</p>}
         {notice && <p className="sell-notice" role="status">{notice}</p>}
         {!listings && !error && <div className="seller-loading" role="status"><Package aria-hidden="true" /> Loading your listings…</div>}
-        {listings?.length === 0 && <div className="seller-empty"><Package aria-hidden="true" /><h2>Your next sale starts here</h2><p>Add a photo and a few details. We’ll review your hardware before it goes live.</p><button className="shop-primary" type="button" onClick={onSell}><Plus aria-hidden="true" /> Create your first listing</button></div>}
+        {listings?.length === 0 && <div className="seller-empty"><Package aria-hidden="true" /><h2>No listings yet</h2><p>Add a photo and details. We’ll review the listing before it appears in the marketplace.</p><button className="shop-primary" type="button" onClick={onSell}><Plus aria-hidden="true" /> Create listing</button></div>}
         {listings?.length > 0 && !filtered.length && <div className="seller-empty"><Package aria-hidden="true" /><h2>No listings here yet</h2><p>You don’t have any listings in this status.</p><button className="shop-secondary" type="button" onClick={() => { setFilter('all'); setPage(1); }}>View all listings</button></div>}
         {filtered.length > 0 && <ul className="manage-listings">
           {filtered.slice((currentPage - 1) * 10, currentPage * 10).map((listing) => (
@@ -148,7 +148,7 @@ export default function ManageListingsPage({ sellerId, onBack, onSell }) {
       </section>
       {editing && <ShopDialog title="Edit listing" className="seller-edit-dialog" onClose={closeEditor}>
           <div className="seller-edit-product"><ListingPhoto listing={editing} /><div><span>{editing.category}</span><strong>{editing.brand} {editing.model}</strong></div></div>
-          <p className="seller-edit-note"><Clock3 aria-hidden="true" /><span>Changes are reviewed before your updated listing appears in the marketplace.</span></p>
+          <p className="seller-edit-note"><Clock3 aria-hidden="true" /><span>We’ll review your changes before the listing appears in the marketplace.</span></p>
           {error && <p className="sell-notice sell-notice--error" role="alert">{error}</p>}
           <form key={editing.id} className="listing-form seller-edit-form" onSubmit={saveListing} aria-busy={saving}>
             <label>Brand <input name="brand" defaultValue={editing.brand} required /></label>

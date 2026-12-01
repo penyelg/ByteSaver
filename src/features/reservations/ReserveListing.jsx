@@ -45,16 +45,16 @@ export default function ReserveListing({ listingId, listing, onAddToCart, cartMe
       )}
       {quote?.status === 'available' && quote.seller && (
         quote.enabled
-          ? <p>Buyers can reserve this listing. Your profile phone number is shared with the buyer during their paid hold.</p>
-          : <p>This listing needs an active, approved seller account with a valid contact number to accept reservations.</p>
+          ? <p>Your listing is open for reservations. A buyer can see your phone number during a paid hold.</p>
+          : <p>To accept reservations, your seller account must be active and approved, and your phone number must be valid.</p>
       )}
       {quote?.status === 'available' && !quote.seller && (
         canReserve ? (
           <>
             <p className="shop-availability"><ShieldCheck aria-hidden="true" /> Available to reserve</p>
-            <p>Reserve for {peso.format(quote.fee)}. Pay the item price directly to the seller.</p>
+            <p>Reserve this item for {peso.format(quote.fee)}. Pay the item price directly to the seller.</p>
           </>
-        ) : <p>This listing can accept reservations once the seller meets the account and contact requirements.</p>
+        ) : <p>The seller needs an active, approved account and a valid phone number before buyers can reserve this item.</p>
       )}
       <div className="shop-product-actions">
         {cartMessage && <p role="status" className="details-cart-message">{cartMessage}</p>}
@@ -71,11 +71,10 @@ export default function ReserveListing({ listingId, listing, onAddToCart, cartMe
         <dl className="shop-costs">
           <div><dt>Reservation fee</dt><dd>{peso.format(quote.fee)}</dd></div>
           <div><dt><Clock3 aria-hidden="true" /> Hold duration</dt><dd>{quote.holdMinutes % 60 === 0 ? `${quote.holdMinutes / 60} hours` : `${quote.holdMinutes} minutes`}</dd></div>
-          <div><dt>Item price · pay seller directly</dt><dd>{peso.format(quote.price)}</dd></div>
+          <div><dt>Item price</dt><dd>{peso.format(quote.price)}</dd></div>
           <div className="shop-due"><dt>Due now</dt><dd>{peso.format(quote.fee)}</dd></div>
         </dl>
-        <p className="shop-help">Your hold starts after payment. Find the seller’s contact details in My Reservations.</p>
-        <p className="shop-test-note">Xendit Test Mode · uses virtual funds</p>
+        <p className="shop-help">We’ll hold the item while checkout is open. Your reservation begins when the fee is confirmed. If checkout expires before you pay, the item returns to the marketplace.</p>
         {error && <p role="alert" className="shop-error">{error}</p>}
         <button className="shop-primary" type="button" disabled={busy} onClick={checkout}>{busy ? 'Opening checkout…' : 'Continue to payment'}</button>
       </ShopDialog>}
