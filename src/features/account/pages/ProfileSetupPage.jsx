@@ -4,6 +4,8 @@ import { MobileBrand } from "../../../components/mobile/MobileNavigation";
 import { supabase } from "../../../lib/supabase";
 import { getBarangays, getProfile } from "../services/profileService";
 import { submitIdentity } from "../services/verificationService";
+import { saveDisplayName } from "../services/displayNameService";
+import { normalizeDisplayName, usesGoogleSignIn } from "../utils/displayName";
 import {
   ID_TYPES,
   normalizeMobile,
@@ -23,10 +25,12 @@ export default function ProfileSetupPage({
   onReviewIdentities,
 }) {
   const [step, setStep] = useState(0);
+  const requiresDisplayName = usesGoogleSignIn(session.user);
   const stepHeading = useRef(null);
   const [barangays, setBarangays] = useState([]);
   // Keep all steps’ values in the parent component so Back/Continue preserves the entered details.
   const [details, setDetails] = useState({
+    displayName: profile?.display_name || "",
     fullName: profile?.full_name || "",
     address: profile?.address || "",
     phone: profile?.phone || "",
@@ -102,7 +106,24 @@ export default function ProfileSetupPage({
           : "Enter a Philippine mobile number, such as 09123456789 or +639123456789.",
       );
     }
-    if (step === 0) return setStep(1);
+    if (step === 0) {
+      if (requiresDisplayName) {
+        let displayName;
+        try { displayName = normalizeDisplayName(details.displayName); }
+        catch (failure) { return setError(failure.message); }
+        setSaving(true);
+        try {
+          const savedName = await saveDisplayName(session.user.id, displayName);
+          setDetails((current) => ({ ...current, displayName: savedName }));
+        } catch (failure) {
+          setError(failure.message || "Unable to save your display name. Please try again.");
+          setSaving(false);
+          return;
+        }
+        setSaving(false);
+      }
+      return setStep(1);
+    }
     if (
       details.address.trim().length < 3 ||
       !barangays.some(
@@ -132,6 +153,7 @@ export default function ProfileSetupPage({
           address: details.address.trim(),
           phone: normalizeMobile(details.phone),
           barangay_id: details.barangayId,
+          ...(requiresDisplayName ? { display_name: details.displayName.trim() } : {}),
           verification: { status: "pending_review" },
         });
       } else onComplete(data);
@@ -220,7 +242,9 @@ export default function ProfileSetupPage({
             <p>
               {
                 [
-                  "Enter the name on your ID and a mobile number for order coordination.",
+              requiresDisplayName
+                ? "Choose the public name other ByteSaver members will see, then enter the name on your ID and your mobile number."
+                : "Enter the name on your ID and a mobile number for order coordination.",
                   "Add your address in Isabel, Leyte.",
                   "Upload a clear photo of a valid ID.",
                 ][step]
@@ -234,6 +258,22 @@ export default function ProfileSetupPage({
                 <legend className="verification-sr-only">
                   Name and number
                 </legend>
+                {requiresDisplayName && (
+                  <label>
+                    Display name
+                    <input
+                      name="displayName"
+                      autoComplete="nickname"
+                      value={details.displayName}
+                      onChange={update}
+                      minLength={2}
+                      maxLength={40}
+                      required
+                      placeholder="Name shown to ByteSaver members"
+                    />
+                    <small>This public name appears on your listings and reservations. You can change it later in My Account.</small>
+                  </label>
+                )}
                 <label>
                   Full name
                   <input

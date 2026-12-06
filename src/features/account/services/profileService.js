@@ -7,7 +7,8 @@ export async function getProfile(userId) {
   const [profile, admin, access] = await Promise.all([
     supabase
       .from("users")
-      .select(`id, full_name, address, phone, barangay_id,
+      .select(`id, full_name, display_name, address, phone, barangay_id,
+        barangay:barangays(name),
         verification:identity_submissions!identity_submissions_user_id_fkey(
           id, status, submitted_at, reviewed_at, review_reason
         )`)
@@ -31,6 +32,7 @@ export async function getProfile(userId) {
       !error && profile.data
         ? {
             ...profile.data,
+            barangay_name: profile.data.barangay?.name || null,
             verification: profile.data.verification?.[0] || null,
             is_admin: admin.data === true,
             access: access.data,

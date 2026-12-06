@@ -1,5 +1,7 @@
 /* Marketplace page layout, browse toolbar, listing grid, and loading/empty states. */
 
+.mobile-marketplace-top-shell { display: contents; }
+.mobile-marketplace-top-shell > .category-rail { display:none; }
 .mobile-browse-tools, .mobile-browse-title { display: none; }
 
 .browse-result-summary { margin: 12px 0; color: var(--shop-muted, #a7b5ac); font: 400 12px/1.6 Manrope, sans-serif; }
@@ -201,6 +203,10 @@
 }
 
 @media (max-width: 800px) {
+  /* Reserve the full fixed mobile browse rail before the page content starts. */
+  .marketplace-shell { padding-top: 0; }
+  .marketplace-shell:has(.mobile-marketplace-top-shell .category-rail--expanded) { padding-top: 0; }
+  .mobile-marketplace-top-shell { display:contents; }
   .marketplace-body {
     display: block;
   }
@@ -262,10 +268,10 @@
 @media (max-width: 800px) {
   .marketplace-body {
     min-height: auto;
-    margin-top: 12px;
+    margin-top: 0;
   }
 
-  .mobile-browse-tools { display: flex; gap: 8px; padding: 12px 16px 0; }
+  .mobile-browse-tools { display: flex; gap: 8px; padding: 8px 16px 0; }
   .mobile-browse-tools label, .mobile-browse-tools button {
     display: flex;
     align-items: center;
@@ -281,7 +287,10 @@
   .mobile-browse-tools button { width: 46px; justify-content: center; cursor: pointer; }
   .mobile-browse-tools button[aria-expanded='true'] { color: #6aff83; border-color: #6aff83; }
   .mobile-browse-tools input { width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: #e9f0ed; font: 16px Manrope, sans-serif; }
-  .marketplace-content { padding: 14px 16px 28px; }
+  .mobile-marketplace-top-shell > .category-rail { display:block; height:auto; max-height:none; overflow:visible; padding:0 8px 4px; border:0; background:transparent; }
+  .mobile-marketplace-top-shell > .category-rail { margin-top: 16px; }
+  .marketplace-body > .category-rail { display:none; }
+  .marketplace-content { padding: 0 16px 28px; }
   .mobile-browse-title { display: block; margin: 0 0 10px; font: 700 28px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; }
   .marketplace-content .browse-toolbar { min-height: 0; padding: 6px 0; border: 0; background: transparent; }
   .marketplace-content .active-deals { display: none; }

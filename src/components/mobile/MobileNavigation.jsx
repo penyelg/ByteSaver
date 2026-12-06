@@ -2,6 +2,7 @@ import React, { useLayoutEffect } from 'react';
 import { CalendarDays, Search, Tag, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import wordmark from '../../assets/bytesaver-wordmark-primary.png';
+import TransactionNotifications from './TransactionNotifications';
 import './mobileNavigation.css';
 
 const tabs = [
@@ -15,7 +16,7 @@ export function MobileBrand() {
   return <img className="mobile-brand" src={wordmark} alt="ByteSaver" />;
 }
 
-export default function MobileNavigation({ screen, onBrowse, children }) {
+export default function MobileNavigation({ screen, userId, onBrowse, children }) {
   const showTabs = screen !== 'details' && screen !== 'payment';
   useLayoutEffect(() => {
     if (window.matchMedia('(max-width: 800px)').matches) window.scrollTo(0, 0);
@@ -24,6 +25,7 @@ export default function MobileNavigation({ screen, onBrowse, children }) {
   return (
     <div className={showTabs ? 'member-shell member-shell--tabs' : 'member-shell'} data-screen={screen}>
       {children}
+      <TransactionNotifications userId={userId} />
       {showTabs && (
         <nav className="mobile-tabs" aria-label="Marketplace navigation">
           {tabs.map(({ id, label, path, icon: Icon }) => (

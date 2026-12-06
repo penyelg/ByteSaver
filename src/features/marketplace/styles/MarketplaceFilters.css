@@ -136,46 +136,6 @@
   font: 9px 'DM Mono', monospace;
 }
 
-@media (max-width: 800px) {
-  .category-rail {
-    position: sticky;
-    top: 72px;
-    z-index: 4;
-    height: auto;
-    max-height: none;
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    overflow-x: auto;
-    padding: 16px 18px;
-    border-right: 0;
-    border-bottom: 1px solid rgba(155, 181, 167, .12);
-  }
-
-  .category-list {
-    display: flex;
-    margin-top: 0;
-  }
-
-  .category-list button {
-    white-space: nowrap;
-  }
-
-  .category-rail {
-    display: block;
-    height: auto;
-    max-height: none;
-    overflow: visible;
-    border-radius: 0;
-    border-left: 0;
-    border-right: 0;
-  }
-
-  .category-list {
-    display: grid;
-  }
-}
-
 @media (min-width: 801px) {
   .category-rail {
     top: 108px;
@@ -189,10 +149,11 @@
 }
 
 @media (max-width: 800px) {
-  .category-rail { position: static; padding: 0 16px; border: 0; background: transparent; }
+  .category-rail { position: static; display:block; height:auto; max-height:none; overflow:visible; padding:0 16px; border:0; border-radius:0; background:transparent; }
   .category-rail > .rail-label, .category-rail .filter-heading, .marketplace-filter-fields { display: none; }
-  .category-rail .category-list { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: thin; }
-  .category-rail .category-list button { flex: none; width: auto; min-height: 44px; padding: 0 12px; border-radius: 6px; }
+  .category-rail .category-list { display:flex; gap:6px; margin-top:0; overflow-x:auto; padding:4px 2px 8px; scrollbar-width:none; }
+  .category-rail .category-list::-webkit-scrollbar { display:none; }
+  .category-rail .category-list button { flex: none; width: auto; min-height: 40px; padding: 0 10px; border-radius: 6px; font-size: 11px; }
   .category-rail .category-list svg { display: none; }
   .category-rail .category-list button.active { color: #07100e; background: #6aff83; }
   .category-rail--expanded .filter-heading { display: flex; margin: 0; padding: 8px 0; }
