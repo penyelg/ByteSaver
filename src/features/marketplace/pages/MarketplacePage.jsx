@@ -1,13 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import MarketplaceHeader from '../components/MarketplaceHeader';
 import MarketplaceIntro from '../components/MarketplaceIntro';
 import MarketplaceFilters from '../components/MarketplaceFilters';
 import ListingCard from '../components/ListingCard';
+import LoadingIndicator from '../../../components/LoadingIndicator';
 import CartDrawer from '../../cart/components/CartDrawer';
 import useMarketplace from '../hooks/useMarketplace';
 import { fallbackCategories, firstValue } from '../utils/listingUtils';
-import { BROWSE_PAGE_SIZE } from '../services/marketplaceService';
 import '../styles/marketplace.css';
 import '../styles/MarketplacePage.css';
 
@@ -76,16 +76,23 @@ export default function MarketplacePage({ session, profile, cartItems = [], onRe
   const [cartOpen, setCartOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
-  const { listings, categories, total, loading, error, reload } = useMarketplace({ page, query, activeCategory, sortBy, selectedConditions, maxPrice });
-  const pageCount = Math.max(1, Math.ceil(total / BROWSE_PAGE_SIZE));
+  const loadMoreRef = useRef(null);
+  const { listings, categories, total, loading, loadingMore, error, reload } = useMarketplace({ page, query, activeCategory, sortBy, selectedConditions, maxPrice });
+  const hasMore = listings.length < total;
+  const supportsObserver = typeof window !== 'undefined' && 'IntersectionObserver' in window;
   useEffect(() => {
-    if (!loading && !error && page > pageCount) setPage(pageCount);
-  }, [loading, error, page, pageCount]);
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || !supportsObserver || !hasMore || loading || error || listings.length === 0) return undefined;
+
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      setPage((current) => current + 1);
+    }, { rootMargin: '0px' });
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [supportsObserver, hasMore, loading, error, listings.length]);
   const updateSearch = (value) => { setQuery(value); setPage(1); };
-  const changePage = (next) => {
-    setPage(next);
-    document.getElementById('recent-deals')?.scrollIntoView({ block: 'start' });
-  };
   const addListingToCart = async (listing, sourceButton) => {
     const result = await onAddToCart?.(listing);
     if (result?.added) animateItemToCart(sourceButton);
@@ -146,12 +153,12 @@ export default function MarketplacePage({ session, profile, cartItems = [], onRe
         />
 
         <section className="marketplace-content">
-          {!query && activeCategory === 'All hardware' && page === 1 && <MarketplaceIntro onSell={onSell} listing={loading ? undefined : listings.find((listing) => listing.image_url)} onViewListing={onViewListing} />}
+          {!query && activeCategory === 'All hardware' && <MarketplaceIntro onSell={onSell} listing={loading && listings.length === 0 ? undefined : listings.find((listing) => listing.image_url)} onViewListing={onViewListing} />}
           <h2 className="mobile-browse-title">{query || activeCategory !== 'All hardware' ? 'Search results' : 'Recent listings'}</h2>
           <div className="browse-toolbar" id="recent-deals">
             <div className="active-deals">
               <span>LISTINGS:</span>
-              <strong>{loading ? 'Loading…' : `${total} listings`}</strong>
+              <strong>{loading && listings.length === 0 ? 'Loading…' : `${total} listings`}</strong>
               <i>•</i>
               <b>{activeCategory}</b>
             </div>
@@ -169,12 +176,15 @@ export default function MarketplacePage({ session, profile, cartItems = [], onRe
             </label>
           </div>
 
-          <p className="browse-result-summary" role="status">{loading ? 'Loading listings…' : error ? '' : total > 0 ? `Showing ${(page - 1) * BROWSE_PAGE_SIZE + 1}–${Math.min(page * BROWSE_PAGE_SIZE, total)} of ${total} listings` : '0 listings'}</p>
+          <p className="browse-result-summary" role="status">{loading && listings.length === 0 ? '' : error && listings.length === 0 ? '' : listings.length > 0 ? `Showing ${listings.length} of ${total} listings` : '0 listings'}</p>
           <div aria-busy={loading}>
-          {loading && (
-            <div className="marketplace-state">LOADING LISTINGS…</div>
+          {loading && listings.length === 0 && (
+            <div className="marketplace-state marketplace-state--loading" role="status" aria-live="polite">
+              <LoadingIndicator />
+              <span>Loading listings…</span>
+            </div>
           )}
-          {!loading && error && (
+          {error && listings.length === 0 && (
             <div className="marketplace-state marketplace-state--error">
               {error}
               <button className="browse-retry" type="button" onClick={reload}>Try again</button>
@@ -186,7 +196,7 @@ export default function MarketplacePage({ session, profile, cartItems = [], onRe
               <p>Try a different search or change your filters.</p>
             </div>
           )}
-          {!loading && !error && listings.length > 0 && (
+          {listings.length > 0 && (
             <div className="listing-grid">
               {listings.map((listing, index) => (
                 <ListingCard
@@ -200,11 +210,10 @@ export default function MarketplacePage({ session, profile, cartItems = [], onRe
             </div>
           )}
           </div>
-          {!error && total > 0 && <nav className="browse-pagination" aria-label="Browse pages">
-            <button type="button" disabled={loading || page <= 1} onClick={() => changePage(page - 1)}>Previous</button>
-            <span>Page {Math.min(page, pageCount)} of {pageCount}</span>
-            <button type="button" disabled={loading || page >= pageCount} onClick={() => changePage(page + 1)}>Next</button>
-          </nav>}
+          {hasMore && supportsObserver && <div ref={loadMoreRef} className="browse-load-sentinel" aria-hidden="true" />}
+          {loadingMore && <div className="browse-load-status" role="status" aria-live="polite"><LoadingIndicator size="small" /><span>Loading more listings…</span></div>}
+          {error && listings.length > 0 && <div className="browse-load-error" role="status">{error}<button className="browse-retry" type="button" onClick={reload}>Retry</button></div>}
+          {hasMore && !supportsObserver && !loading && <button className="browse-retry browse-load-button" type="button" onClick={() => setPage((current) => current + 1)}>Load more listings</button>}
         </section>
       </div>
       {cartOpen && (

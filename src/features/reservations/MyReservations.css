@@ -14,6 +14,7 @@
 .reservation-views, .reservation-contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .reservation-views button[aria-pressed='true'], .reservation-contact a { background: #6aff83; color: #07100e; }
 .reservation-card, .reservations-empty { margin-top: 16px; padding: 16px; border: 1px solid #2a3a31; border-radius: 8px; background: #0e231b; }
+.reservations-loading { display: grid; justify-items: center; align-content: center; gap: 16px; min-height: clamp(280px, 48vh, 500px); color: var(--shop-muted, #a7b5ac); font: 500 14px Manrope, sans-serif; text-align: center; }
 .reservation-card .reservation-status { display: inline-block; margin: 0 0 8px; padding: 4px 7px; border-radius: 4px; background: #25392e; color: #e9f0ed; font: 600 11px 'DM Mono', monospace; text-transform: uppercase; }
 .reservation-card .reservation-status[data-status='reserved'] { background: #6aff83; color: #07100e; }
 .reservation-card .reservation-amounts { margin-top: 12px; }

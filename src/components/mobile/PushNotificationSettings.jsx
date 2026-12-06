@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Bell, BellOff } from 'lucide-react'
+import { BellRing, Check, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import './pushNotificationSettings.css'
 
@@ -86,7 +86,7 @@ export default function PushNotificationSettings({ userId }) {
         throw error
       }
       setStatus('enabled')
-      setMessage('You’ll receive reservation updates on this device.')
+      setMessage('')
     } catch (error) {
       setMessage(error?.message || 'Unable to update notification settings. Please try again.')
       setStatus('error')
@@ -99,15 +99,28 @@ export default function PushNotificationSettings({ userId }) {
 
   return (
     <div className="push-settings">
+      <BellRing className="push-settings-icon" aria-hidden="true" />
       <div className="push-settings-copy">
         <strong>Reservation alerts</strong>
-        <span>{status === 'enabled' ? 'Enabled on this device' : 'Get updates even when ByteSaver is closed'}</span>
+        <span>{busy ? 'Saving your preference…' : status === 'enabled' ? 'Enabled on this device' : status === 'loading' ? 'Checking this device…' : status === 'error' ? 'Could not enable alerts' : 'Get updates even when ByteSaver is closed'}</span>
+        {message && <span className="push-settings-message" role="status">{message}</span>}
       </div>
-      <button type="button" onClick={toggle} disabled={busy || status === 'loading'} aria-pressed={status === 'enabled'}>
-        {status === 'enabled' ? <BellOff aria-hidden="true" /> : <Bell aria-hidden="true" />}
-        {busy ? 'Saving…' : status === 'enabled' ? 'Turn off' : 'Enable'}
-      </button>
-      {message && <p className="push-settings-message" role="status">{message}</p>}
+      <label className="push-switch">
+        <input
+          type="checkbox"
+          role="switch"
+          aria-label="Enable reservation alerts"
+          checked={status === 'enabled'}
+          disabled={busy || status === 'loading'}
+          onChange={toggle}
+        />
+        <span className="push-switch-track" aria-hidden="true">
+          <span className="push-switch-knob">
+            <X className="push-switch-off" />
+            <Check className="push-switch-on" />
+          </span>
+        </span>
+      </label>
     </div>
   )
 }
