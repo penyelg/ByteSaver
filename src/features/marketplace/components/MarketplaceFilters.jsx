@@ -20,7 +20,7 @@ function CategoryIcon({ category }) {
   return <Icon aria-hidden="true" strokeWidth={1.8} />;
 }
 
-export default function MarketplaceFilters({ categoryNames, activeCategory, setActiveCategory, selectedConditions, toggleCondition, maxPrice, setMaxPrice, resetFilters, filtersOpen }) {
+export default function MarketplaceFilters({ categoryNames, activeCategory, setActiveCategory, selectedConditions, toggleCondition, maxPrice, setMaxPrice, resetFilters, filtersOpen, filterId = 'marketplace-filters' }) {
   return (
     <aside className={`category-rail${filtersOpen ? ' category-rail--expanded' : ''}`}>
       <div className="filter-heading">
@@ -44,7 +44,7 @@ export default function MarketplaceFilters({ categoryNames, activeCategory, setA
           </button>
         ))}
       </div>
-      <div id="marketplace-filters" className="marketplace-filter-fields">
+      <div id={filterId} className="marketplace-filter-fields">
       <div className="filter-group">
         <span className="rail-label">CONDITION GRADE</span>
         <label>

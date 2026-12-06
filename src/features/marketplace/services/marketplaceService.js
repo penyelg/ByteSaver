@@ -34,3 +34,8 @@ export function fetchMarketplaceListing(client, id, signal) {
     .select(LISTING_DISPLAY_FIELDS).eq('id', id).maybeSingle();
   return signal ? request.abortSignal(signal) : request;
 }
+
+export function fetchSellerPublicProfile(client, sellerId, signal) {
+  const request = client.rpc('seller_public_profile', { p_seller: sellerId });
+  return signal ? request.abortSignal(signal) : request;
+}

@@ -67,7 +67,7 @@ function animateItemToCart(sourceButton) {
   animation.oncancel = () => flight.remove();
 }
 
-export default function MarketplacePage({ session, cartItems = [], onRemoveFromCart, onAddToCart, onSell, onViewListing, onReviewIdentities }) {
+export default function MarketplacePage({ session, profile, cartItems = [], onRemoveFromCart, onAddToCart, onSell, onViewListing, onReviewIdentities }) {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All hardware");
   const [sortBy, setSortBy] = useState("featured");
@@ -123,10 +123,18 @@ export default function MarketplacePage({ session, cartItems = [], onRemoveFromC
 
   return (
     <main className="marketplace-shell">
-      <MarketplaceHeader session={session} cartItems={cartItems} onSell={onSell} onOpenCart={() => setCartOpen(true)} onReviewIdentities={onReviewIdentities} query={query} onSearch={updateSearch} />
-      <div className="mobile-browse-tools">
-        <label><Search aria-hidden="true" /><input type="search" value={query} onChange={(event) => updateSearch(event.target.value)} placeholder="Search hardware" aria-label="Search hardware" /></label>
-        <button type="button" aria-label="Filters" aria-expanded={filtersOpen} aria-controls="marketplace-filters" onClick={() => setFiltersOpen((open) => !open)}><SlidersHorizontal aria-hidden="true" /></button>
+      <div className="mobile-marketplace-top-shell">
+        <MarketplaceHeader session={session} profile={profile} cartItems={cartItems} onSell={onSell} onOpenCart={() => setCartOpen(true)} onReviewIdentities={onReviewIdentities} query={query} onSearch={updateSearch} />
+        <div className="mobile-browse-tools">
+          <label><Search aria-hidden="true" /><input type="search" value={query} onChange={(event) => updateSearch(event.target.value)} placeholder="Search hardware" aria-label="Search hardware" /></label>
+          <button type="button" aria-label="Filters" aria-expanded={filtersOpen} aria-controls="mobile-marketplace-filters" onClick={() => setFiltersOpen((open) => !open)}><SlidersHorizontal aria-hidden="true" /></button>
+        </div>
+        <MarketplaceFilters
+          categoryNames={categoryNames} activeCategory={activeCategory} setActiveCategory={(value) => { setActiveCategory(value); setPage(1); }}
+          selectedConditions={selectedConditions} toggleCondition={toggleCondition}
+          maxPrice={maxPrice} setMaxPrice={(value) => { setMaxPrice(value); setPage(1); }} resetFilters={resetFilters}
+          filtersOpen={filtersOpen} filterId="mobile-marketplace-filters"
+        />
       </div>
 
       <div className="marketplace-body">
@@ -134,7 +142,7 @@ export default function MarketplacePage({ session, cartItems = [], onRemoveFromC
           categoryNames={categoryNames} activeCategory={activeCategory} setActiveCategory={(value) => { setActiveCategory(value); setPage(1); }}
           selectedConditions={selectedConditions} toggleCondition={toggleCondition}
           maxPrice={maxPrice} setMaxPrice={(value) => { setMaxPrice(value); setPage(1); }} resetFilters={resetFilters}
-          filtersOpen={filtersOpen}
+          filtersOpen={filtersOpen} filterId="desktop-marketplace-filters"
         />
 
         <section className="marketplace-content">

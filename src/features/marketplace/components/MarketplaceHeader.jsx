@@ -6,7 +6,7 @@ import AccountMenu from '../../account/components/AccountMenu';
 import '../styles/marketplace.css';
 import '../styles/MarketplaceHeader.css';
 
-export default function MarketplaceHeader({ session, cartItems, onSell, onOpenCart, onReviewIdentities, query, onSearch }) {
+export default function MarketplaceHeader({ session, profile, cartItems, onSell, onOpenCart, onReviewIdentities, query, onSearch }) {
   return (
     <header className="marketplace-header">
       <a
@@ -75,7 +75,7 @@ export default function MarketplaceHeader({ session, cartItems, onSell, onOpenCa
           <span>{cartItems.length}</span>
         </button>
       </div>
-      <AccountMenu session={session} onReviewIdentities={onReviewIdentities} />
+      <AccountMenu session={session} profile={profile} onReviewIdentities={onReviewIdentities} />
     </header>
   );
 }

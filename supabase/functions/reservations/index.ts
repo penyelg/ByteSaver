@@ -60,11 +60,20 @@ Deno.serve(async (request) => {
       return json({ error: "An active, approved account is required." }, 403);
 
     if (body.action === "list") {
-      const result = await admin.rpc("list_my_listing_reservations", {
+      const page = Number.isSafeInteger(body.page) ? Math.min(Math.max(body.page, 1), 100_000) : 1;
+      const limit = Number.isSafeInteger(body.page_size) ? Math.min(Math.max(body.page_size, 1), 50) : 5;
+      const selectedId = typeof body.selected_id === "string" && uuid.test(body.selected_id)
+        ? body.selected_id
+        : null;
+      const result = await admin.rpc("list_my_listing_reservations_page", {
         p_user: user.id,
+        p_is_seller: body.is_seller === true,
+        p_limit: limit,
+        p_offset: (page - 1) * limit,
+        p_selected_id: selectedId,
       });
       if (result.error) throw result.error;
-      return json({ reservations: result.data });
+      return json(result.data);
     }
     if (!uuid.test(body.id ?? ""))
       return json({ error: "Invalid listing or reservation." }, 400);

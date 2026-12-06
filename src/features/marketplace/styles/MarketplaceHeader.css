@@ -211,7 +211,8 @@
 }
 
 @media (max-width: 800px) {
-  .marketplace-header { min-height: 62px; gap: 12px; padding: 0 16px; }
+  .mobile-marketplace-top-shell { position:relative; inset:auto; z-index:1; width:100%; padding-bottom:4px; background:#07100e; border-bottom:1px solid #263a2d; box-shadow:none; }
+  .mobile-marketplace-top-shell .marketplace-header { position:relative; inset:auto; z-index:auto; width:100%; box-sizing:border-box; height:62px; min-height:62px; align-items:center; gap:12px; padding:0 16px; }
   .marketplace-logo { width: 150px; margin-right: auto; }
   .marketplace-header .header-actions { display: flex; }
   .marketplace-header :is(.header-search, .header-favorites-button, .account-menu) { display: none; }
