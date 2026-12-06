@@ -3,6 +3,7 @@ import { ArrowLeft, Clock3, MessageSquare, Phone, RefreshCw } from 'lucide-react
 import { Link, useSearchParams } from 'react-router-dom';
 import { MobileBrand } from '../../components/mobile/MobileNavigation';
 import ShopDialog from '../../components/mobile/ShopDialog';
+import LoadingIndicator from '../../components/LoadingIndicator';
 import SellerIdentity from '../marketplace/components/SellerIdentity';
 import { peso, reservationDate, reservationRequest } from './reservationService';
 import '../marketplace/styles/ListingDetailsPage.css';
@@ -96,7 +97,12 @@ export default function MyReservations({ onBack }) {
         <button type="button" aria-pressed={view === 'selling'} onClick={() => { setView('selling'); setPage(1); }}>Selling</button>
       </div>
       {error && <p role="alert">{error}</p>}
-      {!records && !error && <p>Loading reservations…</p>}
+      {!records && !error && (
+        <div className="reservations-loading" role="status" aria-live="polite">
+          <LoadingIndicator />
+          <span>Loading reservations…</span>
+        </div>
+      )}
       {visibleRecords?.length === 0 && <p className="reservations-empty">{view === 'buying' ? 'You haven’t reserved any items yet.' : 'No one has reserved one of your listings yet.'}</p>}
       {visibleRecords?.map((record) => (
         <section className="details-section reservation-card" key={record.id}>
