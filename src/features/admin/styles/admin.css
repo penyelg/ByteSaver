@@ -4,11 +4,13 @@
   --admin-green: #6aff83;
   --admin-line: #303b36;
   --admin-muted: #aabbb1;
+  --admin-background: #0e1411;
+  --admin-background-glow: #1a3022;
   --admin-surface: #151d19;
   --admin-surface-raised: #1c2721;
   min-height: 100svh;
   color: #eaf1ed;
-  background: #101613;
+  background: var(--admin-background);
   font-family: Manrope, sans-serif;
 }
 

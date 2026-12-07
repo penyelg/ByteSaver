@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, LayoutDashboard, ShieldCheck, Users, Package, LogOut, RefreshCw, Menu, X } from 'lucide-react';
+import { ArrowUpRight, LayoutDashboard, ShieldCheck, Users, Package, LogOut, RefreshCw, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import wordmark from '../../../assets/bytesaver-wordmark-primary.png';
 import { supabase } from '../../../lib/supabase';
 import { getDashboardSummary, getPendingRequests } from '../services/adminService';
@@ -11,7 +11,7 @@ import ListingModerationPage from './ListingModerationPage';
 import '../styles/admin.css';
 import '../styles/AdminDashboardPage.css';
 
-export default function AdminDashboardPage({ session, onMarketplace, onVerify }) {
+export default function AdminDashboardPage({ session, onVerify }) {
   const navigate = useNavigate();
   const location = useLocation();
   const isReviews = location.pathname === '/admin/verifications';
@@ -20,6 +20,13 @@ export default function AdminDashboardPage({ session, onMarketplace, onVerify })
   const isOverview = !isReviews && !isUsers && !isListings;
   const pageTitle = isReviews ? 'Identity verification' : isUsers ? 'User management' : isListings ? 'Listing moderation' : 'Dashboard overview';
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const mobileMenuButton = useRef(null);
+  const mobileCloseButton = useRef(null);
+  const closeMobileMenu = useCallback(() => {
+    setMenuOpen(false);
+    mobileMenuButton.current?.focus();
+  }, []);
   const [summary, setSummary] = useState(null);
   const [pending, setPending] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,10 +47,17 @@ export default function AdminDashboardPage({ session, onMarketplace, onVerify })
   }, [revision]);
   useEffect(() => {
     if (!menuOpen) return;
-    const closeOnEscape = (event) => { if (event.key === 'Escape') setMenuOpen(false); };
+    mobileCloseButton.current?.focus();
+    const closeOnEscape = (event) => { if (event.key === 'Escape') closeMobileMenu(); };
     document.addEventListener('keydown', closeOnEscape);
     return () => document.removeEventListener('keydown', closeOnEscape);
-  }, [menuOpen]);
+  }, [menuOpen, closeMobileMenu]);
+  useEffect(() => {
+    const mobileLayout = window.matchMedia('(max-width: 650px)');
+    const resetMobileMenu = () => setMenuOpen(false);
+    mobileLayout.addEventListener('change', resetMobileMenu);
+    return () => mobileLayout.removeEventListener('change', resetMobileMenu);
+  }, []);
   const refreshSummary = useCallback(() => setRevision((value) => value + 1), []);
   const openReviews = (id = null, status = 'pending_review') => { setSelectedId(id); setSelectedStatus(status); setMenuOpen(false); navigate('/admin/verifications'); };
   const goOverview = () => { setMenuOpen(false); setSelectedId(null); navigate('/admin'); };
@@ -54,9 +68,10 @@ export default function AdminDashboardPage({ session, onMarketplace, onVerify })
     finally { setSigningOut(false); }
   };
   const name = session.user.user_metadata?.display_name || session.user.email?.split('@')[0] || 'Administrator';
-  return <div className="admin-workspace">
-    {menuOpen && <button className="admin-sidebar-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
-    <aside className={`admin-sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Administrator workspace">
+  return <div className={`admin-workspace${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}>
+    {menuOpen && <button type="button" className="admin-sidebar-scrim" tabIndex={-1} aria-label="Close navigation" onClick={closeMobileMenu} />}
+    <aside id="admin-sidebar" className={`admin-sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Administrator workspace">
+      <button type="button" className="admin-sidebar-toggle admin-mobile-close" ref={mobileCloseButton} aria-label="Close navigation" onClick={closeMobileMenu}><X size={20} aria-hidden="true" /></button>
       <a className="admin-brand" href="/admin" onClick={(event) => { event.preventDefault(); goOverview(); }}><img src={wordmark} alt="ByteSaver" /><span>ADMIN WORKSPACE</span></a>
       <nav className="admin-navigation" aria-label="Administration navigation">
         <a href="/admin" aria-current={isOverview ? 'page' : undefined} onClick={(event) => { event.preventDefault(); goOverview(); }}><LayoutDashboard size={18} aria-hidden="true" /><span>Overview</span></a>
@@ -65,12 +80,16 @@ export default function AdminDashboardPage({ session, onMarketplace, onVerify })
         <a href="/admin/listings" aria-current={isListings ? 'page' : undefined} onClick={(event) => { event.preventDefault(); setMenuOpen(false); navigate('/admin/listings'); }}><Package size={18} aria-hidden="true" /><span>Listings</span></a>
       </nav>
       <div className="admin-sidebar-bottom">
-        {onMarketplace && <button className="admin-sidebar-link" onClick={onMarketplace}>Go to marketplace <ArrowUpRight size={16} aria-hidden="true" /></button>}
         {onVerify && <button className="admin-sidebar-link" onClick={onVerify}>Verify my own account <ArrowUpRight size={16} aria-hidden="true" /></button>}
         <div className="admin-profile"><span className="admin-avatar">{name.slice(0, 1).toUpperCase()}</span><div><strong>{name}</strong><small>Administrator</small></div><button aria-label="Sign out" title="Sign out" disabled={signingOut} onClick={signOut}><LogOut size={17} aria-hidden="true" /></button></div>
       </div>
     </aside>
-    <div className="admin-main"><header className="admin-topbar"><div><button className="admin-mobile-menu" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button><span>Administration</span><span className="admin-breadcrumb-slash">/</span><strong>{isOverview ? 'Overview' : pageTitle}</strong></div><span className="admin-topbar-date">{new Date().toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}</span></header>
+    <div className="admin-main"><header className="admin-topbar"><div>
+      <button type="button" className="admin-sidebar-toggle admin-desktop-menu" aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-controls="admin-sidebar" aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}>
+        {sidebarCollapsed ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}
+      </button>
+      <button type="button" className="admin-sidebar-toggle admin-mobile-menu" ref={mobileMenuButton} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-controls="admin-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><Menu size={20} aria-hidden="true" /></button>
+      <span>Administration</span><span className="admin-breadcrumb-slash">/</span><strong>{isOverview ? 'Overview' : pageTitle}</strong></div><span className="admin-topbar-date">{new Date().toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}</span></header>
       <main className="admin-content"><div className="admin-page-heading"><div><h1>{pageTitle}</h1><p>{isReviews ? 'Review pending identity submissions.' : isUsers ? 'Review member accounts and manage marketplace access.' : isListings ? 'Approve, reject, or hide hardware listings.' : 'Review pending identity checks and hardware listings.'}</p></div>{isOverview && <button className="admin-secondary-button" disabled={loading} onClick={refreshSummary}><RefreshCw size={15} className={loading ? 'admin-spinning' : ''} aria-hidden="true" />Refresh</button>}</div>
         {error && (isOverview || isReviews) && <div className="admin-error" role="alert">{error}<button onClick={refreshSummary}>Try again</button></div>}
         {isListings && <ListingModerationPage />}
