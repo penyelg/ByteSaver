@@ -312,10 +312,10 @@
   align-items: center;
   margin-top: 3px;
   padding: 15px 17px;
-  border: 1px solid var(--auth-green);
+  border: 1px solid var(--shop-action-bg, #71e681);
   border-radius: 0;
-  background: var(--auth-green);
-  color: #07100e;
+  background: var(--shop-action-bg, #71e681);
+  color: var(--shop-action-text, #07100e);
   cursor: pointer;
   font: 700 10px "DM Mono", monospace;
   letter-spacing: 0.1em;

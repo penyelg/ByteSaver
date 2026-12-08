@@ -138,14 +138,13 @@
   font-weight: 500;
 }
 
-.sort-control select {
-  min-width: 198px;
+.sort-control .listing-spec-dropdown {
+  flex: 0 0 230px;
+  width: 230px;
+}
+
+.sort-control .listing-spec-dropdown-trigger {
   height: 36px;
-  padding: 0 12px;
-  border: 1px solid #3a4b60;
-  border-radius: 8px;
-  background: #0c131b;
-  color: #d5dee8;
   font: 500 11px 'DM Mono', monospace;
 }
 
@@ -251,9 +250,9 @@
     justify-content: space-between;
   }
 
-  .sort-control select {
-    flex: 1;
-    min-width: 0;
+  .sort-control .listing-spec-dropdown {
+    flex: 0 1 220px;
+    width: min(220px, 62vw);
   }
 }
 
@@ -296,6 +295,7 @@
   .mobile-browse-title { display: block; margin: 0 0 10px; font: 700 28px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; }
   .marketplace-content .browse-toolbar { min-height: 0; padding: 6px 0; border: 0; background: transparent; }
   .marketplace-content .active-deals { display: none; }
-  .marketplace-content .sort-control select { flex: initial; min-width: 0; height: 44px; }
+  .marketplace-content .sort-control .listing-spec-dropdown { flex: 0 1 220px; width: min(220px, 62vw); }
+  .marketplace-content .sort-control .listing-spec-dropdown-trigger { height: 44px; }
   .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; margin-top: 8px; }
 }

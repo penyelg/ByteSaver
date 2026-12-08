@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, CheckCircle2, Clock3, ImageOff, Package, Pencil, Plus, TriangleAlert } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { ArrowLeft, Clock3, Filter, ImageOff, Package, Pencil, Plus, TriangleAlert } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { supabase } from '../../../lib/supabase';
 import { MobileBrand } from '../../../components/mobile/MobileNavigation';
 import ShopDialog from '../../../components/mobile/ShopDialog';
+import ListingSpecDropdown from '../components/ListingSpecDropdown';
 import { moderationLabels } from '../utils/moderation';
 import '../styles/listings.css';
 import '../styles/SellListingPage.css';
@@ -13,11 +14,6 @@ const listingFields = 'id, brand, model, category, price, condition, description
 const conditions = ['Like new', 'Excellent', 'Good', 'Fair'];
 const pesos = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
 const filters = [['all', 'All listings'], ['approved', 'Approved'], ['pending', 'Pending'], ['hidden', 'Hidden']];
-const summaries = [
-  { status: 'approved', label: 'Approved', icon: CheckCircle2 },
-  { status: 'pending', label: 'Awaiting review', icon: Clock3 },
-];
-
 function ListingPhoto({ listing }) {
   const [failed, setFailed] = useState(false);
   return <div className="seller-listing-photo">
@@ -100,7 +96,6 @@ export default function ManageListingsPage({ sellerId, onBack, onSell }) {
       <section className="seller-workspace" aria-labelledby="seller-heading">
         <nav className="seller-topbar" aria-label="Seller navigation">
           <button type="button" onClick={onBack}><ArrowLeft aria-hidden="true" /> Marketplace</button>
-          <Link to="/reservations">Reservations <ArrowUpRight aria-hidden="true" /></Link>
         </nav>
         <header className="seller-heading">
           <div><h1 id="seller-heading">My listings</h1></div>
@@ -108,16 +103,20 @@ export default function ManageListingsPage({ sellerId, onBack, onSell }) {
           <p>Create a listing or update one you’ve already posted.</p>
         </header>
         {listings && <>
-          <div className="seller-summary" role="group" aria-label="Listing status summary">
-            {summaries.map(({ status, label, icon: Icon }) => <button type="button" key={status} data-status={status} aria-pressed={filter === status} onClick={() => { setFilter(status); setPage(1); }}>
-              <span className="seller-summary-value"><strong>{counts[status] || 0}</strong><Icon aria-hidden="true" /></span>
-              <span>{label}</span>
-            </button>)}
-          </div>
           <div className="seller-filter-bar" role="group" aria-label="Filter your listings">
-            {filters.map(([value, label]) => <button type="button" key={value} aria-pressed={filter === value} onClick={() => { setFilter(value); setPage(1); }}>{label}<span>{counts[value] || 0}</span></button>)}
+            <Filter className="seller-filter-icon" aria-hidden="true" />
+            <label htmlFor="seller-listing-status">Status</label>
+            <div className="seller-status-select">
+              <ListingSpecDropdown
+                name="listing-status"
+                value={filter}
+                placeholder="Filter listings by status"
+                options={filters.map(([value, label]) => ({ value, label, count: counts[value] || 0 }))}
+                onChange={(event) => { setFilter(event.target.value); setPage(1); }}
+              />
+            </div>
           </div>
-          <p className="seller-result-count" role="status">{filtered.length ? `Showing ${(currentPage - 1) * 10 + 1}–${Math.min(currentPage * 10, filtered.length)} of ${filtered.length} listings` : '0 listings'}<span>Newest first</span></p>
+          <p className="seller-result-count" role="status">{filtered.length ? `Showing ${(currentPage - 1) * 10 + 1}–${Math.min(currentPage * 10, filtered.length)} of ${filtered.length} listings` : '0 listings'}</p>
         </>}
         {error && !editing && <p className="sell-notice sell-notice--error" role="alert">{error}</p>}
         {notice && <p className="sell-notice" role="status">{notice}</p>}
@@ -155,10 +154,7 @@ export default function ManageListingsPage({ sellerId, onBack, onSell }) {
             <label>Model <input name="model" defaultValue={editing.model} required /></label>
             <label>Price (₱) <input name="price" type="number" min="0.01" step="0.01" defaultValue={editing.price} required /></label>
             <label>Condition
-              <select name="condition" defaultValue={editing.condition}>
-                {editing.condition && !conditions.includes(editing.condition) && <option>{editing.condition}</option>}
-                {conditions.map((condition) => <option key={condition}>{condition}</option>)}
-              </select>
+              <ListingSpecDropdown name="condition" defaultValue={editing.condition || ''} placeholder="Choose condition" options={[...new Set([editing.condition, ...conditions].filter(Boolean))].map((condition) => ({ value: condition, label: condition }))} />
             </label>
             <label className="listing-form-wide">Description <textarea name="description" defaultValue={editing.description} rows={4} /></label>
             <div className="seller-edit-actions listing-form-wide">

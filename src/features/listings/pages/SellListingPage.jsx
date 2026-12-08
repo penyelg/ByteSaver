@@ -5,8 +5,38 @@ import { supabase } from '../../../lib/supabase'
 import { getProfile } from '../../account/services/profileService'
 import { isIdentityApproved } from '../../account/utils/verification'
 import { MobileBrand } from '../../../components/mobile/MobileNavigation'
+import ListingImageCropper from '../components/ListingImageCropper'
+import ListingSpecDropdown from '../components/ListingSpecDropdown'
+import { LISTING_IMAGE_ASPECT_RATIO, normalizeListingImage } from '../utils/normalizeListingImage'
 import '../styles/listings.css';
 import '../styles/SellListingPage.css';
+
+const OTHER_SPEC_VALUE = '__other__';
+
+const commonSpecOptions = {
+  'CPU:socket': ['AM4', 'AM5', 'LGA 1151', 'LGA 1200', 'LGA 1700', 'LGA 1851', 'Other'],
+  'GPU:vram': ['2 GB', '4 GB', '6 GB', '8 GB', '10 GB', '12 GB', '16 GB', '20 GB', '24 GB', 'Other'],
+  'GPU:memory_type': ['GDDR5', 'GDDR5X', 'GDDR6', 'GDDR6X', 'GDDR7', 'Other'],
+  'RAM:capacity': ['4 GB', '8 GB', '16 GB', '32 GB', '64 GB', '128 GB', 'Other'],
+  'RAM:generation': ['DDR3', 'DDR4', 'DDR5', 'Other'],
+  'RAM:speed': ['1600 MHz', '2133 MHz', '2400 MHz', '2666 MHz', '3200 MHz', '3600 MHz', '4800 MHz', '5600 MHz', '6000 MHz', 'Other'],
+  'Motherboard:socket': ['AM4', 'AM5', 'LGA 1200', 'LGA 1700', 'LGA 1851', 'Other'],
+  'Motherboard:form_factor': ['Mini-ITX', 'Micro-ATX', 'ATX', 'E-ATX', 'Other'],
+  'Storage:capacity': ['120 GB', '240 GB', '256 GB', '500 GB', '512 GB', '1 TB', '2 TB', '4 TB', 'Other'],
+  'Storage:storage_type': ['HDD', 'SATA SSD', 'M.2 SATA SSD', 'M.2 NVMe SSD', 'Other'],
+  'Storage:interface': ['SATA III', 'M.2 SATA', 'M.2 NVMe PCIe 3.0', 'M.2 NVMe PCIe 4.0', 'M.2 NVMe PCIe 5.0', 'Other'],
+  'Power Supply:wattage': ['450 W', '550 W', '650 W', '750 W', '850 W', '1000 W', 'Other'],
+  'Power Supply:efficiency': ['80+ White', '80+ Bronze', '80+ Silver', '80+ Gold', '80+ Platinum', '80+ Titanium', 'Other'],
+  'Power Supply:modular': ['Non-modular', 'Semi-modular', 'Fully modular', 'Other'],
+  'Monitor:resolution': ['1920 × 1080 (Full HD)', '2560 × 1440 (QHD)', '3840 × 2160 (4K UHD)', 'Other'],
+  'Monitor:refresh_rate': ['60 Hz', '75 Hz', '100 Hz', '120 Hz', '144 Hz', '165 Hz', '180 Hz', '240 Hz', 'Other'],
+  'Peripherals:connection': ['Wired USB', 'Wireless 2.4 GHz', 'Bluetooth', 'Wired 3.5 mm', 'Other'],
+};
+
+function getSpecOptions(category, spec) {
+  if (Array.isArray(spec.options) && spec.options.length > 0) return spec.options;
+  return commonSpecOptions[`${category}:${spec.spec_key}`] || null;
+}
 
 // Renders the sell page and manages the form used to create a hardware listing.
 export default function SellListingPage({ session, onBack }) {
@@ -22,7 +52,10 @@ export default function SellListingPage({ session, onBack }) {
   });
 
   const [specs, setSpecs] = useState({});
+  const [customSpecKeys, setCustomSpecKeys] = useState({});
   const [imagePreview, setImagePreview] = useState("");
+  const [imageDimensions, setImageDimensions] = useState(null);
+  const [cropPosition, setCropPosition] = useState({ x: 50, y: 50 });
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [categories, setCategories] = useState([]);
@@ -30,6 +63,9 @@ export default function SellListingPage({ session, onBack }) {
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [loadingSpecs, setLoadingSpecs] = useState(false);
   const [step, setStep] = useState(0);
+  const cropObjectPosition = imageDimensions && imageDimensions.width / imageDimensions.height > LISTING_IMAGE_ASPECT_RATIO
+    ? `${cropPosition.x}% center`
+    : `center ${cropPosition.y}%`;
 
   useEffect(() => () => { if (imagePreview) URL.revokeObjectURL(imagePreview); }, [imagePreview]);
 
@@ -110,18 +146,45 @@ export default function SellListingPage({ session, onBack }) {
 
     if (name === "image") {
       const file = files?.[0] || null;
+      if (file && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        event.target.value = '';
+        setNotice('Choose a JPEG, PNG, or WebP photo.');
+        return;
+      }
+      if (file && file.size > 10 * 1024 * 1024) {
+        event.target.value = '';
+        setNotice('Choose a photo smaller than 10 MB.');
+        return;
+      }
       setForm((current) => ({ ...current, image: file }));
       setImagePreview(file ? URL.createObjectURL(file) : "");
+      setImageDimensions(null);
+      setCropPosition({ x: 50, y: 50 });
+      setNotice('');
       return;
     }
     
     setForm((current) => ({ ...current, [name]: value }));
-    if (name === "category") setSpecs({});
+    if (name === "category") {
+      setSpecs({});
+      setCustomSpecKeys({});
+    }
   };
 
   // Updates the category-specific technical specification fields.
   const updateSpec = (event) => {
     const { name, value } = event.target;
+    setSpecs((current) => ({ ...current, [name]: value }));
+  };
+
+  const updateSpecChoice = (event) => {
+    const { name, value } = event.target;
+    if (value === OTHER_SPEC_VALUE) {
+      setSpecs((current) => ({ ...current, [name]: '' }));
+      setCustomSpecKeys((current) => ({ ...current, [name]: true }));
+      return;
+    }
+    setCustomSpecKeys((current) => ({ ...current, [name]: false }));
     setSpecs((current) => ({ ...current, [name]: value }));
   };
 
@@ -154,14 +217,13 @@ export default function SellListingPage({ session, onBack }) {
       const eligibility = await getProfile(session.user.id);
       if (eligibility.error) throw eligibility.error;
       if (!isIdentityApproved(eligibility.data)) throw new Error('Administrator identity approval is required before selling.');
-      const extension = form.image.name.split(".").pop()?.toLowerCase() || "jpg";
-
-      const imagePath = `${session.user.id}/${crypto.randomUUID()}.${extension}`;
+      const normalizedImage = await normalizeListingImage(form.image, cropPosition);
+      const imagePath = `${session.user.id}/${crypto.randomUUID()}.jpg`;
 
       const upload = await supabase.storage
         .from("listing-images")
-        .upload(imagePath, form.image, {
-          contentType: form.image.type,
+        .upload(imagePath, normalizedImage, {
+          contentType: 'image/jpeg',
           upsert: false,
         });
 
@@ -201,6 +263,7 @@ export default function SellListingPage({ session, onBack }) {
       <section className="sell-page-panel">
         <div className="sell-page-heading">
           <div>
+            <span className="sell-step-kicker">STEP {String(step + 1).padStart(2, '0')} <i /> 03</span>
             <h1 id="sell-step-title" tabIndex={-1}>{['Sell an item', 'Item details', 'Review your listing'][step]}</h1>
             <p>{['Add a clear photo of the item.', 'Enter the brand, model, category, and price.', 'Review the details before submitting.'][step]}</p>
           </div>
@@ -219,13 +282,16 @@ export default function SellListingPage({ session, onBack }) {
           <label className="listing-form-wide shop-photo-upload">
             <ImagePlus aria-hidden="true" />
             <strong>{imagePreview ? 'Change product photo' : 'Add a product photo'}</strong>
-            <input name="image" type="file" accept="image/*" onChange={updateForm} required />
-            <small>Use a clear, well-lit photo of the actual component.</small>
+            <input name="image" type="file" accept="image/jpeg,image/png,image/webp" onChange={updateForm} required />
+            <small>Use a clear, well-lit photo. We’ll crop it to 1200 × 900 px (4:3) for the marketplace.</small>
           </label>
           {imagePreview && (
             <div className="image-preview listing-form-wide">
-              <img src={imagePreview} alt="Selected product preview" />
+              <ListingImageCropper src={imagePreview} dimensions={imageDimensions} position={cropPosition} onPositionChange={setCropPosition} onImageLoad={setImageDimensions} />
             </div>
+          )}
+          {imageDimensions && Math.abs(imageDimensions.width / imageDimensions.height - LISTING_IMAGE_ASPECT_RATIO) > 0.01 && (
+            <p className="shop-photo-framing listing-form-wide">Drag the photo inside the frame to choose what appears in the 4:3 crop. Use arrow keys for small adjustments.</p>
           )}
           <p className="shop-help listing-form-wide">Show the item’s condition. Add details about wear and included accessories on the next step.</p>
           </fieldset>
@@ -253,11 +319,7 @@ export default function SellListingPage({ session, onBack }) {
           </label>
           <label>
             Category
-            <select name="category" value={form.category} onChange={updateForm} required disabled={loadingCategories || categories.length === 0}>
-              {categories.map((category) => (
-                <option key={category.id} value={category.name}>{category.name}</option>
-              ))}
-            </select>
+            <ListingSpecDropdown name="category" value={form.category} placeholder="Choose a category" options={categories.map((category) => ({ value: category.name, label: category.name }))} onChange={updateForm} required disabled={loadingCategories || categories.length === 0} />
           </label>
           <label>
             Price (₱)
@@ -274,30 +336,29 @@ export default function SellListingPage({ session, onBack }) {
           </label>
           <label>
             Condition
-            <select
-              name="condition"
-              value={form.condition}
-              onChange={updateForm}
-            >
-              <option>Like new</option>
-              <option>Excellent</option>
-              <option>Good</option>
-              <option>Fair</option>
-            </select>
+            <ListingSpecDropdown name="condition" value={form.condition} placeholder="Choose condition" options={['Like new', 'Excellent', 'Good', 'Fair'].map((condition) => ({ value: condition, label: condition }))} onChange={updateForm} />
           </label>
 
           {selectedSpecs.map((spec) => (
-            <label key={spec.spec_key}>
-              {spec.label}
-              {spec.input_type === "select" ? (
-                <select name={spec.spec_key} value={specs[spec.spec_key] || ""} onChange={updateSpec} required={spec.is_required}>
-                  <option value="">Choose an option</option>
-                  {(Array.isArray(spec.options) ? spec.options : []).map((option) => (
-                    <option key={option} value={option}>{option}</option>
-                  ))}
-                </select>
+            <div className="listing-spec-field" key={spec.spec_key}>
+              <label htmlFor={`spec-${spec.spec_key}`}>{spec.label}</label>
+              {getSpecOptions(form.category, spec) || spec.input_type === "select" ? (
+                <>
+                <ListingSpecDropdown
+                  name={spec.spec_key}
+                  value={customSpecKeys[spec.spec_key] ? OTHER_SPEC_VALUE : (specs[spec.spec_key] || "")}
+                  placeholder={`Choose ${spec.label.toLowerCase()}`}
+                  options={[
+                    ...(getSpecOptions(form.category, spec) || []).filter((option) => option !== 'Other').map((option) => ({ value: option, label: option })),
+                    { value: OTHER_SPEC_VALUE, label: 'Other / not listed' },
+                  ]}
+                  onChange={updateSpecChoice}
+                />
+                {customSpecKeys[spec.spec_key] && <input id={`spec-${spec.spec_key}`} name={spec.spec_key} type="text" value={specs[spec.spec_key] || ""} onChange={updateSpec} required={spec.is_required} placeholder={`Enter ${spec.label.toLowerCase()}`} />}
+                </>
               ) : (
                 <input
+                  id={`spec-${spec.spec_key}`}
                   name={spec.spec_key}
                   type={spec.input_type === "number" ? "number" : "text"}
                   value={specs[spec.spec_key] || ""}
@@ -305,7 +366,7 @@ export default function SellListingPage({ session, onBack }) {
                   required={spec.is_required}
                 />
               )}
-            </label>
+            </div>
           ))}
           
           <label className="listing-form-wide">
@@ -321,7 +382,7 @@ export default function SellListingPage({ session, onBack }) {
           </label>
           </fieldset>
           {step === 2 && <div className="shop-listing-review listing-form-wide">
-            <img src={imagePreview} alt={`${form.brand} ${form.model}`} />
+            <img src={imagePreview} alt={`${form.brand} ${form.model}`} style={{ objectPosition: cropObjectPosition }} />
             <h2>{form.brand} {form.model}</h2><strong className="shop-review-price">₱{Number(form.price).toLocaleString('en-PH')}</strong>
             <dl className="shop-costs"><div><dt>Category</dt><dd>{form.category}</dd></div><div><dt>Condition</dt><dd>{form.condition}</dd></div>{selectedSpecs.filter((spec) => specs[spec.spec_key]).map((spec) => <div key={spec.spec_key}><dt>{spec.label}</dt><dd>{specs[spec.spec_key]}</dd></div>)}</dl>
             <p className="shop-review-description">{form.description}</p>
@@ -331,7 +392,7 @@ export default function SellListingPage({ session, onBack }) {
           <div className="shop-form-actions listing-form-wide">
             {step > 0 && <button className="shop-secondary" type="button" disabled={saving} onClick={() => { setNotice(''); setStep((current) => current - 1); }}>Back</button>}
             <button key={step} className="publish-button" type="submit" disabled={saving || loadingCategories || loadingSpecs || categories.length === 0}>
-              {loadingCategories ? 'Loading categories…' : loadingSpecs ? 'Loading specs…' : saving ? 'Submitting…' : ['Continue', 'Review listing', 'Submit for approval'][step]}
+              {loadingCategories ? 'Loading categories…' : loadingSpecs ? 'Loading specs…' : saving ? 'Submitting…' : ['Continue to details', 'Review listing', 'Submit for approval'][step]}
             </button>
           </div>
         </form>

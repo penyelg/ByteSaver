@@ -1,3 +1,4 @@
+.member-account { display: flex; flex-direction: column; }
 .member-account .member-account-heading {
   display: flex;
   align-items: center;
@@ -53,18 +54,23 @@
   object-fit: cover;
 }
 
+.member-account .sell-page-panel { display: flex; flex: 1; flex-direction: column; }
+
+.member-account-controls { display: grid; gap: 13px; margin-top: 16px; }
+.member-account-group { min-width: 0; }
+.member-account-group > h2 { margin: 0; color: #8fa197; font: 700 10px/1.2 Manrope,sans-serif; letter-spacing: .12em; text-transform: uppercase; }
 .member-account-links {
   display: grid;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 5px;
+  margin-top: 6px;
 }
 
 .member-account-links :is(a, button) {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
-  padding: 10px 14px;
+  min-height: 44px;
+  padding: 8px 12px;
   border: 1px solid #2a3a31;
   border-radius: 8px;
   background: #0e231b;
@@ -75,6 +81,26 @@
   cursor: pointer;
 }
 
-.member-account-links svg { width: 20px; color: #6aff83; }
+.member-account-links svg { width: 20px; color: var(--shop-green,#71e681); }
 .member-account-links a svg:last-child { margin-left: auto; }
 .member-account-links .install-app-arrow { flex: none; width: 18px; height: 18px; margin-left: auto; }
+.member-account-links .account-theme-setting { justify-content: flex-start; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px; border: 1px solid var(--shop-border,#35483b); border-radius: 8px; background: var(--shop-surface,#1b2720); color: var(--shop-text,#f5f7f5); text-align: left; }
+.member-account-links .account-theme-setting:hover { transform: none; box-shadow: none; }
+.account-theme-setting .theme-switch-setting-copy { display: grid; flex: 1; gap: 4px; }
+.account-theme-setting .theme-switch-setting-copy strong { color: inherit; font: 650 14px Manrope,sans-serif; }
+.account-theme-setting .theme-switch-setting-copy small { color: var(--shop-muted,#a7b5ac); font: 400 12px/1.4 Manrope,sans-serif; }
+.member-account-group--account .member-account-links > button:last-child { color: #f0b0a9; }
+.member-account-group--account .member-account-links > button:last-child svg { color: #f0a39a; }
+.member-account-links .install-app-button { min-height: 44px; }
+.member-account .member-account-links .push-settings { box-sizing:border-box; min-height:52px; padding:8px 12px; border:1px solid var(--shop-border,#35483b); border-radius:8px; background:var(--shop-surface,#1b2720); color:var(--shop-text,#f5f7f5); }
+.member-account .push-settings-copy span { color:var(--shop-muted,#a7b5ac); }
+.account-sign-out { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:44px; margin-top:auto; padding:8px 12px; border:1px solid #2a3a31; border-radius:8px; background:transparent; color:#d3ddd6; font:600 13px Manrope,sans-serif; cursor:pointer; }
+.account-sign-out svg { width:17px; height:17px; color:#f0a39a; }
+.account-sign-out:hover { border-color:#754a45; background:#1b211e; color:#fff0ee; }
+.account-sign-out:disabled { opacity:.55; cursor:wait; }
+
+@media (max-width:800px) {
+  .member-account .member-account-group[aria-labelledby='account-preferences-heading'] .member-account-links { gap: 8px; margin-top: 8px; }
+  .member-account .member-account-links .push-settings { min-height:52px; padding:8px 12px; border:1px solid var(--shop-border,#35483b); border-radius:8px; background:var(--shop-surface,#1b2720); }
+  .member-account .member-account-links .install-app-button { justify-content:flex-start; min-height:52px; margin-top:0; padding:10px 12px; border:1px solid var(--shop-border,#2a3a31); border-radius:8px; background:var(--shop-surface,#0e231b); }
+}

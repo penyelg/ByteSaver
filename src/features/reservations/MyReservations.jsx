@@ -38,7 +38,7 @@ export default function MyReservations({ onBack }) {
   useEffect(() => { setPage(1); }, [view, selectedId]);
   useEffect(() => { if (page > pageCount) setPage(pageCount); }, [page, pageCount]);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (bypassCache = false) => {
     const requestId = ++requestSequence.current;
     setBusy(true);
     setError('');
@@ -48,7 +48,7 @@ export default function MyReservations({ onBack }) {
         page_size: RESERVATIONS_PER_PAGE,
         is_seller: view === 'selling',
         selected_id: selectedId,
-      });
+      }, { bypassCache });
       if (requestId !== requestSequence.current) return;
       setRecords(data.reservations || []);
       setTotalReservations(Number(data.total) || 0);
@@ -90,7 +90,7 @@ export default function MyReservations({ onBack }) {
       <button className="back-button reservation-back-button" type="button" onClick={onBack}><ArrowLeft aria-hidden="true" /> Back to marketplace</button>
       <div className="reservations-heading">
         <div><h1>Reservations</h1></div>
-        <button type="button" aria-label="Refresh reservations" disabled={busy} onClick={refresh}><RefreshCw aria-hidden="true" /></button>
+        <button type="button" aria-label="Refresh reservations" disabled={busy} onClick={() => refresh(true)}><RefreshCw aria-hidden="true" /></button>
       </div>
       <div className="reservation-views" role="group" aria-label="Reservation type">
         <button type="button" aria-pressed={view === 'buying'} onClick={() => { setView('buying'); setPage(1); }}>Buying</button>
@@ -108,7 +108,7 @@ export default function MyReservations({ onBack }) {
         <section className="details-section reservation-card" key={record.id}>
           <div className="shop-reservation-title"><h2>{record.item_name || 'Hardware listing'}</h2><span className="reservation-status" data-status={record.status}>{labels[record.status] || record.status}</span></div>
           <strong className="shop-reservation-price">{peso.format(record.item_price)}</strong>
-          <div className="reservation-seller"><span className="reservation-seller-label">Seller</span><SellerIdentity name={record.seller_name} avatarUrl={record.seller_avatar_url} compact /></div>
+          {(!record.is_seller || record.buyer_name) && <div className="reservation-seller"><span className="reservation-seller-label">{record.is_seller ? 'Buyer' : 'Seller'}</span><SellerIdentity name={record.is_seller ? record.buyer_name : record.seller_name} avatarUrl={record.is_seller ? record.buyer_avatar_url : record.seller_avatar_url} compact /></div>}
           {['pending', 'reserved'].includes(record.status) && <p className="shop-reservation-expiry"><Clock3 aria-hidden="true" /> Ends {reservationDate.format(new Date(record.expires_at))} (Philippine time)</p>}
           <dl className="reservation-amounts">
             <div><dt>Reservation fee</dt><dd>{peso.format(record.fee)}</dd></div>
