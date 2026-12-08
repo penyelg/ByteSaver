@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
+import ListingSpecDropdown from "../../listings/components/ListingSpecDropdown";
 import { MobileBrand } from "../../../components/mobile/MobileNavigation";
 import { supabase } from "../../../lib/supabase";
 import { getBarangays, getProfile } from "../services/profileService";
@@ -323,22 +324,15 @@ export default function ProfileSetupPage({
                 </label>
                 <label>
                   Barangay
-                  <select
+                  <ListingSpecDropdown
                     name="barangayId"
                     value={details.barangayId}
+                    placeholder={loading ? "Loading barangays…" : "Select your barangay"}
+                    options={barangays.map((barangay) => ({ value: barangay.id, label: barangay.name }))}
                     onChange={update}
                     disabled={loading || !barangays.length}
                     required
-                  >
-                    <option value="">
-                      {loading ? "Loading barangays…" : "Select your barangay"}
-                    </option>
-                    {barangays.map((barangay) => (
-                      <option key={barangay.id} value={barangay.id}>
-                        {barangay.name}
-                      </option>
-                    ))}
-                  </select>
+                  />
                   {!loading && !barangays.length && (
                     <small>
                       Barangays could not be loaded. Reload to try again.
@@ -352,17 +346,14 @@ export default function ProfileSetupPage({
                 <legend className="verification-sr-only">Identification</legend>
                 <label>
                   ID type
-                  <select
+                  <ListingSpecDropdown
                     name="idType"
                     value={details.idType}
+                    placeholder="Select ID type"
+                    options={ID_TYPES.map((type) => ({ value: type, label: type }))}
                     onChange={update}
                     required
-                  >
-                    <option value="">Select ID type</option>
-                    {ID_TYPES.map((type) => (
-                      <option key={type}>{type}</option>
-                    ))}
-                  </select>
+                  />
                 </label>
                 <p className="verification-help">
                   Photograph the side that shows your name and photo. Keep all

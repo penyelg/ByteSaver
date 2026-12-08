@@ -20,7 +20,7 @@ import DisplayNameSetupPage from '../features/account/pages/DisplayNameSetupPage
 import { usesGoogleSignIn } from '../features/account/utils/displayName'
 import MobileNavigation from '../components/mobile/MobileNavigation'
 import { supabase } from '../lib/supabase'
-import { fetchMarketplaceListing } from '../features/marketplace/services/marketplaceService'
+import { fetchCachedMarketplaceListing } from '../features/marketplace/services/marketplaceService'
 import SessionLoading from '../components/SessionLoading'
 
 export default function App() {
@@ -49,7 +49,7 @@ export default function App() {
     setSelectedListing(null)
     setListingLoading(true)
     setListingError('')
-    fetchMarketplaceListing(supabase, listingId, controller.signal)
+    fetchCachedMarketplaceListing(supabase, listingId, controller.signal)
       .then(({ data, error }) => {
         if (!active) return
         if (error) throw error

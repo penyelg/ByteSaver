@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
-import { fetchMarketplacePage } from '../services/marketplaceService';
+import { clearMarketplaceCache, fetchCachedMarketplaceCategories, fetchCachedMarketplacePage } from '../services/marketplaceService';
 
 export default function useMarketplace(options) {
   const [categories, setCategories] = useState([]);
@@ -15,10 +15,11 @@ export default function useMarketplace(options) {
     if (!supabase) return;
     let active = true;
     const controller = new AbortController();
-    supabase.from('categories').select('id, name').eq('is_active', true).order('name').abortSignal(controller.signal)
+    fetchCachedMarketplaceCategories(supabase, controller.signal)
       .then(({ data, error }) => { if (active && !error) setCategories(data || []); })
       .catch(() => { /* The page supplies fallback categories. */ });
-    return () => { active = false; controller.abort(); };
+    const { data: authSubscription } = supabase.auth.onAuthStateChange(() => clearMarketplaceCache());
+    return () => { active = false; controller.abort(); authSubscription.subscription.unsubscribe(); };
   }, []);
 
   useEffect(() => {
@@ -34,7 +35,7 @@ export default function useMarketplace(options) {
     const timer = setTimeout(async () => {
       try {
         if (!supabase) throw new Error('Supabase is not configured.');
-        const { data, count, error } = await fetchMarketplacePage(supabase, current, controller.signal);
+        const { data, count, error } = await fetchCachedMarketplacePage(supabase, current, controller.signal);
         if (!active) return;
         // Recover if a deletion/moderation decision removed the last page.
         if (error?.code === 'PGRST103') {
@@ -83,6 +84,6 @@ export default function useMarketplace(options) {
     categories,
     loading,
     loadingMore: loading && listings.length > 0,
-    reload: () => setRetry((value) => value + 1),
+    reload: () => { clearMarketplaceCache(); setRetry((value) => value + 1); },
   };
 }

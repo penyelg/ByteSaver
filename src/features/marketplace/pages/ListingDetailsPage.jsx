@@ -2,7 +2,7 @@ import React from 'react'
 import { ArrowLeft, ImageOff } from 'lucide-react'
 import ReserveListing from '../../reservations/ReserveListing'
 import { supabase } from '../../../lib/supabase'
-import { fetchSellerPublicProfile } from '../services/marketplaceService'
+import { fetchCachedSellerPublicProfile } from '../services/marketplaceService'
 import SellerIdentity from '../components/SellerIdentity'
 import { MobileBrand } from '../../../components/mobile/MobileNavigation'
 import '../styles/ListingDetailsPage.css';
@@ -20,7 +20,7 @@ export default function ListingDetailsPage({ listing, onBack, onAddToCart }) {
   React.useEffect(() => {
     if (!supabase || !listing.seller_id) return undefined
     const controller = new AbortController()
-    fetchSellerPublicProfile(supabase, listing.seller_id, controller.signal)
+    fetchCachedSellerPublicProfile(supabase, listing.seller_id, controller.signal)
       .then(({ data, error }) => { if (!error && !controller.signal.aborted) setSeller(data) })
       .catch(() => {})
     return () => controller.abort()
@@ -42,7 +42,7 @@ export default function ListingDetailsPage({ listing, onBack, onAddToCart }) {
       <div className="details-media-column">
         <div className="details-image">
           {imageUrl && !imageFailed
-            ? <img src={imageUrl} alt={title} onError={() => setImageFailed(true)} />
+            ? <><img src={imageUrl} alt={title} onError={() => setImageFailed(true)} /><span className="details-image-label">Seller photo</span></>
             : <div className="details-image-placeholder"><ImageOff aria-hidden="true" /><span>Product photo unavailable</span></div>}
         </div>
       </div>

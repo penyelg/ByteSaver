@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, LayoutDashboard, ShieldCheck, Users, Package, LogOut, RefreshCw, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
-import wordmark from '../../../assets/bytesaver-wordmark-primary.png';
+import BrandLogo from '../../../components/theme/BrandLogo';
 import { supabase } from '../../../lib/supabase';
 import { getDashboardSummary, getPendingRequests } from '../services/adminService';
 import AdminOverview from '../components/AdminOverview';
@@ -72,7 +72,7 @@ export default function AdminDashboardPage({ session, onVerify }) {
     {menuOpen && <button type="button" className="admin-sidebar-scrim" tabIndex={-1} aria-label="Close navigation" onClick={closeMobileMenu} />}
     <aside id="admin-sidebar" className={`admin-sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Administrator workspace">
       <button type="button" className="admin-sidebar-toggle admin-mobile-close" ref={mobileCloseButton} aria-label="Close navigation" onClick={closeMobileMenu}><X size={20} aria-hidden="true" /></button>
-      <a className="admin-brand" href="/admin" onClick={(event) => { event.preventDefault(); goOverview(); }}><img src={wordmark} alt="ByteSaver" /><span>ADMIN WORKSPACE</span></a>
+      <a className="admin-brand" href="/admin" onClick={(event) => { event.preventDefault(); goOverview(); }}><BrandLogo alt="ByteSaver" /><span>ADMIN WORKSPACE</span></a>
       <nav className="admin-navigation" aria-label="Administration navigation">
         <a href="/admin" aria-current={isOverview ? 'page' : undefined} onClick={(event) => { event.preventDefault(); goOverview(); }}><LayoutDashboard size={18} aria-hidden="true" /><span>Overview</span></a>
         <a href="/admin/verifications" aria-current={isReviews ? 'page' : undefined} onClick={(event) => { event.preventDefault(); openReviews(); }}><ShieldCheck size={18} aria-hidden="true" /><span>Identity verification</span>{summary?.pending_review > 0 && <b>{summary.pending_review}</b>}</a>
@@ -89,7 +89,7 @@ export default function AdminDashboardPage({ session, onVerify }) {
         {sidebarCollapsed ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}
       </button>
       <button type="button" className="admin-sidebar-toggle admin-mobile-menu" ref={mobileMenuButton} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-controls="admin-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><Menu size={20} aria-hidden="true" /></button>
-      <span>Administration</span><span className="admin-breadcrumb-slash">/</span><strong>{isOverview ? 'Overview' : pageTitle}</strong></div><span className="admin-topbar-date">{new Date().toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}</span></header>
+      <span>Administration</span><span className="admin-breadcrumb-slash">/</span><strong>{isOverview ? 'Overview' : pageTitle}</strong></div><div className="admin-topbar-actions"><span className="admin-topbar-date">{new Date().toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}</span></div></header>
       <main className="admin-content"><div className="admin-page-heading"><div><h1>{pageTitle}</h1><p>{isReviews ? 'Review pending identity submissions.' : isUsers ? 'Review member accounts and manage marketplace access.' : isListings ? 'Approve, reject, or hide hardware listings.' : 'Review pending identity checks and hardware listings.'}</p></div>{isOverview && <button className="admin-secondary-button" disabled={loading} onClick={refreshSummary}><RefreshCw size={15} className={loading ? 'admin-spinning' : ''} aria-hidden="true" />Refresh</button>}</div>
         {error && (isOverview || isReviews) && <div className="admin-error" role="alert">{error}<button onClick={refreshSummary}>Try again</button></div>}
         {isListings && <ListingModerationPage />}

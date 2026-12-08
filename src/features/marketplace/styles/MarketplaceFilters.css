@@ -47,6 +47,7 @@
   margin-top: 30px;
 }
 
+
 .category-list button {
   display: flex;
   align-items: center;
@@ -153,9 +154,9 @@
   .category-rail > .rail-label, .category-rail .filter-heading, .marketplace-filter-fields { display: none; }
   .category-rail .category-list { display:flex; gap:6px; margin-top:0; overflow-x:auto; padding:4px 2px 8px; scrollbar-width:none; }
   .category-rail .category-list::-webkit-scrollbar { display:none; }
-  .category-rail .category-list button { flex: none; width: auto; min-height: 40px; padding: 0 10px; border-radius: 6px; font-size: 11px; }
-  .category-rail .category-list svg { display: none; }
-  .category-rail .category-list button.active { color: #07100e; background: #6aff83; }
+  .category-rail .category-list button { flex:none; width:auto; min-height:40px; padding:0 10px; border-radius:6px; font-size:11px; }
+  .category-rail .category-list svg { display:none; }
+  .category-rail .category-list button.active { color:#07100e; background:#6aff83; }
   .category-rail--expanded .filter-heading { display: flex; margin: 0; padding: 8px 0; }
   .category-rail--expanded .marketplace-filter-fields { display: block; padding: 0 14px 14px; border: 1px solid #2a3a31; border-radius: 8px; background: #0e231b; }
   .marketplace-filter-fields .filter-group { margin-top: 10px; padding-top: 10px; }

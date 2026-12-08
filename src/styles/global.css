@@ -1,8 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap");
 
 :root {
-  color: #e9f0ed;
-  background: #060b0d;
+  color: var(--shop-text, #e9f0ed);
+  background: var(--shop-bg, #060b0d);
   font-family: Manrope, sans-serif;
   font-synthesis: none;
 }
@@ -12,7 +12,8 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: #060b0d;
+  background: var(--shop-bg, #060b0d);
+  color: var(--shop-text, #e9f0ed);
 }
 button,
 input {

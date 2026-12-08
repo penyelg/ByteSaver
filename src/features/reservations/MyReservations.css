@@ -58,4 +58,25 @@
 @media (max-width: 800px) {
   .reservations-page { padding: 16px 16px 28px; }
   .member-shell--tabs .reservations-page .reservation-back-button { display: none !important; }
+  .reservations-page .reservation-card { padding: 18px 16px 16px; border-radius: 14px; }
+  .reservations-page .reservation-card .shop-reservation-title { align-items: flex-start; gap: 10px; }
+  .reservations-page .reservation-card .shop-reservation-title h2 { flex: 1; min-width: 0; font-size: 18px; line-height: 1.25; }
+  .reservations-page .reservation-card .reservation-status { flex: none; margin: 0; padding: 5px 9px; border-radius: 999px; font-size: 10px; letter-spacing: .02em; }
+  .reservations-page .reservation-card .shop-reservation-price { margin: 8px 0 12px; font-size: 32px; line-height: 1; }
+  .reservations-page .reservation-card .reservation-seller { display: grid; justify-items: start; gap: 6px; margin-top: 12px; }
+  .reservations-page .reservation-card .reservation-seller-label { color: var(--shop-muted); font-size: 11px; }
+  .reservations-page .reservation-card .seller-identity { gap: 9px; }
+  .reservations-page .reservation-card .seller-identity-avatar { width: 38px; height: 38px; }
+  .reservations-page .reservation-card .seller-identity-copy strong { font-size: 13px; }
+  .reservations-page .reservation-card .shop-reservation-expiry { align-items: center; gap: 7px; margin: 12px 0 0; color: var(--shop-muted); font-size: 11px; line-height: 1.4; }
+  .reservations-page .reservation-card .shop-reservation-expiry svg { width: 15px; height: 15px; }
+  .reservations-page .reservation-card .reservation-amounts { margin-top: 14px; }
+  .reservations-page .reservation-card .shop-handover--approval { gap: 12px; margin-top: 14px; padding-top: 14px; }
+  .reservations-page .reservation-card .shop-handover-copy strong { margin-bottom: 3px; font-size: 15px; }
+  .reservations-page .reservation-card .shop-handover-copy p { font-size: 12px; line-height: 1.45; }
+  .reservations-page .reservation-card .shop-handover-approvals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .reservations-page .reservation-card .shop-handover-approvals > div { display: grid; gap: 4px; padding: 9px 10px; border-radius: 8px; background: var(--shop-bg); font-size: 11px; }
+  .reservations-page .reservation-card .shop-handover-approvals > div > span:last-child { color: var(--shop-text); font-size: 12px; font-weight: 700; }
+  .reservations-page .reservation-card .shop-handover-approvals [data-approved='true'] { color: var(--shop-green); }
+  .reservations-page .reservation-card .shop-handover--approval .details-add-cart { min-height: 46px; border-radius: 9px; }
 }

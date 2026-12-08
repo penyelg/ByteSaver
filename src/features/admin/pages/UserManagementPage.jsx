@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, Users, RefreshCw, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import AdminProfileAvatar from '../components/AdminProfileAvatar';
 import { getIdentityReviewAvatars } from '../services/adminService';
+import ListingSpecDropdown from '../../listings/components/ListingSpecDropdown';
 import { changeUserAccess, getManagedUser, getManagedUsers } from '../services/userManagementService';
 import '../styles/admin.css';
 import '../styles/UserManagementPage.css';
@@ -133,8 +134,12 @@ export default function UserManagementPage({ session, onReview }) {
       <div className="admin-card-heading"><h2>Account directory</h2><button className="admin-secondary-button" type="button" disabled={loading || saving} onClick={() => setRevision((value) => value + 1)}><RefreshCw size={15} aria-hidden="true" />Refresh</button></div>
       <form className="admin-user-filters" onSubmit={(event) => { event.preventDefault(); setFilters((current) => ({ ...current, search: query.trim(), page: 1 })); setSelectedId(null); setNotice(''); }}>
         <div className="admin-user-search"><label htmlFor="admin-user-search">Search accounts</label><div><input id="admin-user-search" ref={searchField} type="search" value={query} onChange={(event) => { setQuery(event.target.value); setSelectedId(null); setNotice(''); }} maxLength={150} placeholder="Name, email, or mobile number" disabled={saving} /></div></div>
-        <label>Access<select name="access" value={filters.access} onChange={updateFilter} disabled={saving}><option value="all">All accounts</option><option value="active">Active</option><option value="suspended">Suspended</option></select></label>
-        <label>Verification<select name="verification" value={filters.verification} onChange={updateFilter} disabled={saving}><option value="all">All verification states</option>{['not_submitted', 'pending_review', 'approved', 'rejected'].map((status) => <option key={status} value={status}>{labels[status]}</option>)}</select></label>
+        <label>Access<ListingSpecDropdown name="access" value={filters.access} placeholder="Filter by access" options={[
+          { value: 'all', label: 'All accounts' }, { value: 'active', label: 'Active' }, { value: 'suspended', label: 'Suspended' },
+        ]} onChange={updateFilter} disabled={saving} /></label>
+        <label>Verification<ListingSpecDropdown name="verification" value={filters.verification} placeholder="Filter by verification" options={[
+          { value: 'all', label: 'All verification states' }, ...['not_submitted', 'pending_review', 'approved', 'rejected'].map((status) => ({ value: status, label: labels[status] })),
+        ]} onChange={updateFilter} disabled={saving} /></label>
       </form>
       {notice && <div className="admin-review-notice" role="status">{notice}</div>}
       {error ? <div className="admin-error" role="alert">{error}<button onClick={() => setRevision((value) => value + 1)}>Try again</button></div> : loading && result.users.length === 0 ? <div className="admin-empty" role="status">Loading accounts…</div> : result.users.length ? <div className="admin-table-scroll"><table className="admin-table admin-users-table">

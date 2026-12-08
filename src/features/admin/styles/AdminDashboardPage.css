@@ -192,6 +192,8 @@
   font: 10px 'DM Mono', monospace;
 }
 
+.admin-topbar-actions { display: flex; align-items: center; gap: 14px; }
+
 .admin-content {
   max-width: 1560px;
   margin: 0 auto;

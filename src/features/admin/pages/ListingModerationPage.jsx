@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, ChevronRight, EyeOff, Package, RefreshCw, Search, 
 import { Link } from 'react-router-dom';
 import { supabase } from '../../../lib/supabase';
 import { moderationLabels } from '../../listings/utils/moderation';
+import ListingSpecDropdown from '../../listings/components/ListingSpecDropdown';
 import { getManagedUser } from '../services/userManagementService';
 import '../styles/ListingModerationPage.css';
 
@@ -241,9 +242,9 @@ export default function ListingModerationPage() {
         <button className="admin-secondary-button" type="submit">Search</button>
         {search && <button className="admin-text-button" type="button" onClick={() => { setSearchInput(''); setSearch(''); setPage(0); }}>Clear</button>}
       </form>
-      <label>Sort by <select value={sort} onChange={(event) => { setSort(event.target.value); setPage(0); }}>
-        <option value="oldest">Oldest first</option><option value="newest">Newest first</option>
-      </select></label>
+      <label>Sort by <ListingSpecDropdown name="sort" value={sort} placeholder="Sort listings" options={[
+        { value: 'oldest', label: 'Oldest first' }, { value: 'newest', label: 'Newest first' },
+      ]} onChange={(event) => { setSort(event.target.value); setPage(0); }} /></label>
     </div>
     {notice && <p className="admin-listing-notice" role="status">{notice}</p>}
     {error && <p className="admin-error" role="alert">{error}</p>}

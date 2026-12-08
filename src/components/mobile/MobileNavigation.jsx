@@ -1,7 +1,7 @@
 import React, { useLayoutEffect } from 'react';
 import { CalendarDays, Search, Tag, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import wordmark from '../../assets/bytesaver-wordmark-primary.png';
+import BrandLogo from '../theme/BrandLogo';
 import TransactionNotifications from './TransactionNotifications';
 import './mobileNavigation.css';
 
@@ -13,7 +13,7 @@ const tabs = [
 ];
 
 export function MobileBrand() {
-  return <img className="mobile-brand" src={wordmark} alt="ByteSaver" />;
+  return <div className="mobile-brand-row"><BrandLogo className="mobile-brand" alt="ByteSaver" /></div>;
 }
 
 export default function MobileNavigation({ screen, userId, onBrowse, children }) {
@@ -31,8 +31,8 @@ export default function MobileNavigation({ screen, userId, onBrowse, children })
           {tabs.map(({ id, label, path, icon: Icon }) => (
             <Link key={id} to={path} aria-current={screen === id || (screen === 'manage' && id === 'account') ? 'page' : undefined}
               onClick={id === 'browse' ? (event) => { event.preventDefault(); onBrowse(); } : undefined}>
-              <Icon aria-hidden="true" strokeWidth={1.8} />
-              {label}
+              <span className="mobile-tab-icon"><Icon aria-hidden="true" strokeWidth={1.9} /></span>
+              <span className="mobile-tab-label">{label}</span>
             </Link>
           ))}
         </nav>

@@ -2,6 +2,92 @@ import { LISTING_DISPLAY_FIELDS } from '../../listings/listingFields';
 
 export const BROWSE_PAGE_SIZE = 10;
 
+// Short lived browser cache for public marketplace data. The browse RPC still
+// runs with the signed-in Supabase client; we only reuse its successful result
+// briefly to avoid repeating identical reads while navigating the app.
+const MARKETPLACE_TTL_MS = 15_000;
+const CATEGORY_TTL_MS = 5 * 60_000;
+const SELLER_PROFILE_TTL_MS = 60_000;
+const MAX_CACHE_ENTRIES = 100;
+const responseCache = new Map();
+
+function readCached(key, ttl) {
+  const entry = responseCache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.createdAt > ttl) {
+    responseCache.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+function saveCached(key, value) {
+  const now = Date.now();
+  for (const [entryKey, entry] of responseCache) {
+    if (now - entry.createdAt > CATEGORY_TTL_MS) responseCache.delete(entryKey);
+  }
+  if (!responseCache.has(key) && responseCache.size >= MAX_CACHE_ENTRIES) {
+    responseCache.delete(responseCache.keys().next().value);
+  }
+  responseCache.set(key, { createdAt: now, value });
+}
+
+export function clearMarketplaceCache() {
+  responseCache.clear();
+}
+
+async function getCacheScope(client) {
+  const { data } = await client.auth.getSession();
+  return data.session?.user?.id || 'anonymous';
+}
+
+export async function fetchCachedMarketplacePage(client, options, signal) {
+  const scope = await getCacheScope(client);
+  const key = `marketplace:${scope}:${JSON.stringify(options)}`;
+  const cached = readCached(key, MARKETPLACE_TTL_MS);
+  if (cached) return cached;
+
+  const { data, count, error } = await fetchMarketplacePage(client, options, signal);
+  if (!error && !signal?.aborted) {
+    const value = { data, count, error: null };
+    saveCached(key, value);
+    return value;
+  }
+  return { data, count, error };
+}
+
+export async function fetchCachedMarketplaceCategories(client, signal) {
+  const key = 'marketplace:categories';
+  const cached = readCached(key, CATEGORY_TTL_MS);
+  if (cached) return cached;
+
+  const result = await client.from('categories').select('id, name').eq('is_active', true).order('name').abortSignal(signal);
+  if (!result.error && !signal?.aborted) saveCached(key, result);
+  return result;
+}
+
+export async function fetchCachedMarketplaceListing(client, id, signal) {
+  const scope = await getCacheScope(client);
+  const key = `listing:${scope}:${id}`;
+  const cached = readCached(key, MARKETPLACE_TTL_MS);
+  if (cached) return cached;
+
+  const result = await fetchMarketplaceListing(client, id, signal);
+  if (!result.error && !signal?.aborted) saveCached(key, result);
+  return result;
+}
+
+export async function fetchCachedSellerPublicProfile(client, sellerId, signal) {
+  const scope = await getCacheScope(client);
+  const key = `seller-profile:${scope}:${sellerId}`;
+  const cached = readCached(key, SELLER_PROFILE_TTL_MS);
+  if (cached) return cached;
+
+  const result = await fetchSellerPublicProfile(client, sellerId, signal);
+  if (!result.error && !signal?.aborted) saveCached(key, result);
+  return result;
+}
+
 // Quote PostgREST values separately from escaping SQL LIKE wildcards.
 function containsPattern(value) {
   const pattern = `%${value.replace(/[\\%_]/g, '\\$&')}%`;

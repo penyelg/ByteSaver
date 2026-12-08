@@ -6,6 +6,7 @@ import MarketplaceFilters from '../components/MarketplaceFilters';
 import ListingCard from '../components/ListingCard';
 import LoadingIndicator from '../../../components/LoadingIndicator';
 import CartDrawer from '../../cart/components/CartDrawer';
+import ListingSpecDropdown from '../../listings/components/ListingSpecDropdown';
 import useMarketplace from '../hooks/useMarketplace';
 import { fallbackCategories, firstValue } from '../utils/listingUtils';
 import '../styles/marketplace.css';
@@ -153,7 +154,7 @@ export default function MarketplacePage({ session, profile, cartItems = [], onRe
         />
 
         <section className="marketplace-content">
-          {!query && activeCategory === 'All hardware' && <MarketplaceIntro onSell={onSell} listing={loading && listings.length === 0 ? undefined : listings.find((listing) => listing.image_url)} onViewListing={onViewListing} />}
+          {!query && activeCategory === 'All hardware' && <MarketplaceIntro onSell={onSell} imageListings={listings} onViewListing={onViewListing} />}
           <h2 className="mobile-browse-title">{query || activeCategory !== 'All hardware' ? 'Search results' : 'Recent listings'}</h2>
           <div className="browse-toolbar" id="recent-deals">
             <div className="active-deals">
@@ -164,15 +165,18 @@ export default function MarketplacePage({ session, profile, cartItems = [], onRe
             </div>
             <label className="sort-control">
               <span>SORT BY:</span>
-              <select
+              <ListingSpecDropdown
+                name="sortBy"
                 value={sortBy}
+                placeholder="Sort listings"
+                options={[
+                  { value: 'featured', label: 'Featured / Recent' },
+                  { value: 'recent', label: 'Most Recent' },
+                  { value: 'price-low', label: 'Price: Low to High' },
+                  { value: 'price-high', label: 'Price: High to Low' },
+                ]}
                 onChange={(event) => { setSortBy(event.target.value); setPage(1); }}
-              >
-                <option value="featured">Featured / Recent</option>
-                <option value="recent">Most Recent</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-              </select>
+              />
             </label>
           </div>
 

@@ -8,6 +8,28 @@
   margin: 0 0 12px;
 }
 
+@media (max-width: 800px) {
+  .profile-setup-shell .mobile-brand-row {
+    justify-content: center;
+    min-height: 36px;
+    margin: 0 0 18px;
+  }
+
+  .profile-setup-shell .mobile-brand-row .mobile-brand {
+    position: relative;
+    left: auto;
+    flex: 0 0 clamp(128px, 42vw, 152px);
+    width: clamp(128px, 42vw, 152px);
+    height: auto;
+    transform: none;
+  }
+
+  .profile-setup-shell .mobile-brand-row .mobile-brand img {
+    width: 100%;
+    height: auto;
+  }
+}
+
 .profile-setup-form {
   display: grid;
   gap: 20px;

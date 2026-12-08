@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Maximize2, X } from 'lucide-react';
 import AdminProfileAvatar from '../components/AdminProfileAvatar';
+import ListingSpecDropdown from '../../listings/components/ListingSpecDropdown';
 import { getBarangays } from '../../account/services/profileService';
 import { getIdentityPhoto, getIdentityReviewAvatars, getReviewQueue, getReviewSubmission, reviewIdentity } from '../services/adminService';
 import '../styles/admin.css';
@@ -76,9 +77,9 @@ export default function IdentityReviewPage({ session, onDecision, initialSubmiss
   };
   return <section className="admin-review admin-identity-workspace">
     <div className="review-toolbar">
-      <label>Status <select value={status} disabled={saving} onChange={(event) => { setNotice(''); setStatus(event.target.value); }}>
-        <option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option>
-      </select></label>
+      <label>Status <ListingSpecDropdown name="status" value={status} placeholder="Filter by status" options={[
+        { value: 'pending_review', label: 'Pending review' }, { value: 'approved', label: 'Approved' }, { value: 'rejected', label: 'Rejected' },
+      ]} disabled={saving} onChange={(event) => { setNotice(''); setStatus(event.target.value); }} /></label>
       <button className="admin-review-secondary" disabled={saving || loading} onClick={() => setRevision((value) => value + 1)}>Refresh queue</button>
       {status === 'pending_review' && <span className="admin-muted">Oldest submissions first</span>}
     </div>

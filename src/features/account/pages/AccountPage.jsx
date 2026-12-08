@@ -4,6 +4,7 @@ import { ArrowLeft, BadgeCheck, CalendarDays, Check, ChevronRight, ClipboardList
 import { MobileBrand } from '../../../components/mobile/MobileNavigation';
 import InstallAppButton from '../../../components/mobile/InstallAppButton';
 import PushNotificationSettings from '../../../components/mobile/PushNotificationSettings';
+import ThemeSwitch from '../../../components/theme/ThemeSwitch';
 import { supabase } from '../../../lib/supabase';
 import { saveDisplayName } from '../services/displayNameService';
 import { normalizeDisplayName } from '../utils/displayName';
@@ -85,14 +86,30 @@ export default function AccountPage({ session, profile, onBack, onAdmin, onProfi
           <summary><UserRound aria-hidden="true" /> Personal information <ChevronRight aria-hidden="true" /></summary>
           <dl><div><dt><Mail aria-hidden="true" /> Email</dt><dd>{session.user.email || 'Not provided'}</dd></div><div><dt><Phone aria-hidden="true" /> Phone</dt><dd>{profile?.phone || 'Not provided'}</dd></div><div><dt><MapPin aria-hidden="true" /> Address</dt><dd>{profile?.address || 'Not provided'}</dd></div></dl>
         </details>
-        <div className="member-account-links">
-          <Link to="/listings/manage"><ClipboardList aria-hidden="true" /> Manage Listings <ChevronRight aria-hidden="true" /></Link>
-          <Link to="/reservations"><CalendarDays aria-hidden="true" /> My Reservations <ChevronRight aria-hidden="true" /></Link>
-          <InstallAppButton />
-          <PushNotificationSettings userId={session.user.id} />
-          {onAdmin && <button type="button" onClick={onAdmin}>Admin dashboard</button>}
-          <button type="button" disabled={signingOut} onClick={signOut}><LogOut aria-hidden="true" /> {signingOut ? 'Signing out…' : 'Sign out'}</button>
+        <div className="member-account-controls">
+          <section className="member-account-group" aria-labelledby="account-marketplace-heading">
+            <h2 id="account-marketplace-heading">Marketplace</h2>
+            <div className="member-account-links">
+              <Link to="/listings/manage"><ClipboardList aria-hidden="true" /> Manage Listings <ChevronRight aria-hidden="true" /></Link>
+              <Link to="/reservations"><CalendarDays aria-hidden="true" /> My Reservations <ChevronRight aria-hidden="true" /></Link>
+            </div>
+          </section>
+          <section className="member-account-group" aria-labelledby="account-preferences-heading">
+            <h2 id="account-preferences-heading">Preferences</h2>
+            <div className="member-account-links">
+              <ThemeSwitch variant="setting" className="account-theme-setting" />
+              <PushNotificationSettings userId={session.user.id} />
+              <InstallAppButton />
+            </div>
+          </section>
+          {onAdmin && <section className="member-account-group member-account-group--account" aria-labelledby="account-actions-heading">
+            <h2 id="account-actions-heading">Account</h2>
+            <div className="member-account-links">
+              <button type="button" onClick={onAdmin}>Admin dashboard <ChevronRight aria-hidden="true" /></button>
+            </div>
+          </section>}
         </div>
+        <button className="account-sign-out" type="button" disabled={signingOut} onClick={signOut}><LogOut aria-hidden="true" /> {signingOut ? 'Signing out…' : 'Sign out'}</button>
         {error && <p role="alert">{error}</p>}
       </section>
     </main>
