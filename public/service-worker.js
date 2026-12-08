@@ -1,4 +1,31 @@
 const FALLBACK_ICON = '/icons/bytesaver-192.png'
+const SPLASH_CACHE = 'bytesaver-splash-v1'
+const SPLASH_ASSETS = [
+  '/animations/bytesaver-splash.json',
+  '/i/bd82ee8fd9790867ff9dc89af3a6cd5fd6ae4260.png',
+]
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(SPLASH_CACHE)
+    await cache.addAll(SPLASH_ASSETS)
+    await self.skipWaiting()
+  })())
+})
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim())
+})
+
+self.addEventListener('fetch', (event) => {
+  const requestUrl = new URL(event.request.url)
+  if (requestUrl.origin !== self.location.origin || !SPLASH_ASSETS.includes(requestUrl.pathname)) return
+
+  event.respondWith((async () => {
+    const cache = await caches.open(SPLASH_CACHE)
+    return (await cache.match(event.request)) || fetch(event.request)
+  })())
+})
 
 self.addEventListener('push', (event) => {
   let payload = {}

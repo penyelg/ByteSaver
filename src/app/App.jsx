@@ -22,8 +22,22 @@ import MobileNavigation from '../components/mobile/MobileNavigation'
 import { supabase } from '../lib/supabase'
 import { fetchCachedMarketplaceListing } from '../features/marketplace/services/marketplaceService'
 import SessionLoading from '../components/SessionLoading'
+import FirstLaunchSplash from '../components/FirstLaunchSplash'
+
+const FIRST_LAUNCH_SPLASH_KEY = 'bytesaver:first-mobile-launch-splash-shown'
+
+function shouldShowFirstLaunchSplash() {
+  if (typeof window === 'undefined' || !window.matchMedia('(max-width: 800px) and (pointer: coarse)').matches) return false
+  try { return window.sessionStorage.getItem(FIRST_LAUNCH_SPLASH_KEY) !== 'true' }
+  catch { return false }
+}
 
 export default function App() {
+  const [showFirstLaunchSplash, setShowFirstLaunchSplash] = useState(shouldShowFirstLaunchSplash)
+  const completeFirstLaunchSplash = React.useCallback(() => {
+    try { window.sessionStorage.setItem(FIRST_LAUNCH_SPLASH_KEY, 'true') } catch {}
+    setShowFirstLaunchSplash(false)
+  }, [])
   const [page, setPage] = useState('home')
   const location = useLocation()
   const navigate = useNavigate()
@@ -67,6 +81,7 @@ export default function App() {
     state: { from: location.pathname + location.search },
   })
 
+  if (showFirstLaunchSplash) return <FirstLaunchSplash onComplete={completeFirstLaunchSplash} />
   if (session === undefined) return <SessionLoading />
   if (session) {
     if (profile?.access?.status === 'suspended') return <AccountSuspendedPage access={profile.access} onRefresh={refreshProfile} />
