@@ -14,6 +14,7 @@ import '../styles/AccountPage.css';
 export default function AccountPage({ session, profile, onBack, onAdmin, onProfileChange }) {
   const [error, setError] = useState('');
   const [signingOut, setSigningOut] = useState(false);
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   const [failedAvatar, setFailedAvatar] = useState(null);
   const [editingName, setEditingName] = useState(false);
   const [displayName, setDisplayName] = useState(profile?.display_name || '');
@@ -53,8 +54,10 @@ export default function AccountPage({ session, profile, onBack, onAdmin, onProfi
 
   return (
     <main className="sell-page member-account">
-      <MobileBrand />
-      <button className="back-button account-back-button" type="button" onClick={onBack}><ArrowLeft aria-hidden="true" /> Back to marketplace</button>
+      <MobileBrand action={<button className="account-sign-out account-sign-out--brand" type="button" aria-label="Sign out" title="Sign out" disabled={signingOut} onClick={() => { setError(''); setConfirmingSignOut(true); }}><LogOut aria-hidden="true" /></button>} />
+      <div className="account-page-topbar">
+        <button className="back-button account-back-button" type="button" onClick={onBack}><ArrowLeft aria-hidden="true" /> Back to marketplace</button>
+      </div>
       <section className="sell-page-panel">
         <div className="sell-page-heading member-account-heading">
           <span className="member-account-avatar" aria-hidden="true">
@@ -109,9 +112,19 @@ export default function AccountPage({ session, profile, onBack, onAdmin, onProfi
             </div>
           </section>}
         </div>
-        <button className="account-sign-out" type="button" disabled={signingOut} onClick={signOut}><LogOut aria-hidden="true" /> {signingOut ? 'Signing out…' : 'Sign out'}</button>
         {error && <p role="alert">{error}</p>}
       </section>
+      {confirmingSignOut && <div className="account-signout-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && !signingOut) setConfirmingSignOut(false); }} onKeyDown={(event) => { if (event.key === 'Escape' && !signingOut) setConfirmingSignOut(false); }}>
+        <section className="account-signout-dialog" role="alertdialog" aria-modal="true" aria-labelledby="account-signout-title" aria-describedby="account-signout-message">
+          <h2 id="account-signout-title">Sign out?</h2>
+          <p id="account-signout-message">Are you sure you want to sign out of your ByteSaver account?</p>
+          {error && <p className="account-signout-error" role="alert">{error}</p>}
+          <div className="account-signout-actions">
+            <button type="button" autoFocus disabled={signingOut} onClick={() => setConfirmingSignOut(false)}>Cancel</button>
+            <button className="account-signout-confirm" type="button" disabled={signingOut} onClick={signOut}>{signingOut ? 'Signing out…' : 'Sign out'}</button>
+          </div>
+        </section>
+      </div>}
     </main>
   );
 }

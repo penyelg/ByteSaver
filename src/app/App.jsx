@@ -23,6 +23,7 @@ import { supabase } from '../lib/supabase'
 import { fetchCachedMarketplaceListing } from '../features/marketplace/services/marketplaceService'
 import SessionLoading from '../components/SessionLoading'
 import FirstLaunchSplash from '../components/FirstLaunchSplash'
+import LoadingIndicator from '../components/LoadingIndicator'
 
 const FIRST_LAUNCH_SPLASH_KEY = 'bytesaver:first-mobile-launch-splash-shown'
 
@@ -125,7 +126,7 @@ export default function App() {
     if (location.pathname === '/listings/manage') return memberView('manage', <ManageListingsPage key={session.user.id} sellerId={session.user.id} onBack={openMarketplace} onSell={openSell} />)
     if (location.pathname === '/listings/new') return memberView('sell', <SellListingPage session={session} onBack={openMarketplace} />)
     if (listingId) {
-      if (listingLoading) return memberView('details', <main className="details-page"><p>Loading listing…</p></main>)
+      if (listingLoading) return memberView('details', <main className="details-page" aria-busy="true"><div className="details-listing-loading" role="status" aria-live="polite"><LoadingIndicator /><span>Loading listing…</span></div></main>)
       if (!selectedListing) return memberView('details', <main className="details-page"><p role="alert">{listingError || 'This listing is unavailable.'}</p><button className="back-button" type="button" onClick={openMarketplace}>Back to marketplace</button></main>)
       const goBack = () => location.state?.from ? navigate(-1) : openMarketplace()
       return memberView('details', <ListingDetailsPage listing={selectedListing} onBack={goBack} onAddToCart={(listing) => addToCart(session.user.id, listing)} />)

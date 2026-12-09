@@ -62,7 +62,7 @@
 .shop-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .shop-dialog-heading h2 { margin: 0; font: 700 30px/1.1 'Barlow Condensed', sans-serif; }
 .shop-dialog-heading button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--shop-muted); cursor: pointer; }
-.shop-dialog-heading button:hover { background: var(--shop-surface); color: white; }
+.shop-dialog-heading button:hover { background: var(--shop-surface); color: var(--shop-text); }
 .shop-dialog > .shop-dialog-inner > .shop-primary { width: 100%; }
 .shop-reserve-product { display: flex; align-items: center; gap: 14px; margin: 20px 0; }
 .shop-reserve-product img { width: 88px; height: 80px; object-fit: contain; border-radius: 8px; background: #e5e8e5; }
