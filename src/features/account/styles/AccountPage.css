@@ -1,3 +1,24 @@
+.member-account { display: flex; flex-direction: column; }
+.account-page-topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; width:min(960px,100%); margin:12px auto 0; }
+.account-page-topbar .account-back-button { flex:0 0 auto; min-height:44px; }
+.mobile-brand-row .account-sign-out--brand { box-sizing:border-box; display:grid; place-items:center; flex:none; width:40px; height:40px; min-height:40px; margin:0; padding:0; }
+.account-signout-overlay { position:fixed; z-index:100; inset:0; display:grid; place-items:center; padding:20px; background:rgba(3,9,6,.76); backdrop-filter:blur(5px); }
+.account-signout-dialog { box-sizing:border-box; width:min(100%,420px); padding:24px; border:1px solid #35483b; border-radius:14px; background:#101a14; color:#f5f7f5; box-shadow:0 24px 70px rgba(0,0,0,.55); }
+.account-signout-dialog h2 { margin:0; font:700 28px/1 'Barlow Condensed',sans-serif; text-transform:uppercase; }
+.account-signout-dialog > p { margin:12px 0 0; color:#a7b5ac; font:400 14px/1.55 Manrope,sans-serif; }
+.account-signout-dialog .account-signout-error { color:#ffaaa2; }
+.account-signout-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:24px; }
+.account-signout-actions button { min-height:42px; padding:8px 14px; border:1px solid #35483b; border-radius:8px; background:#17231b; color:#e9f0ed; font:650 13px Manrope,sans-serif; cursor:pointer; }
+.account-signout-actions .account-signout-confirm { border-color:#754a45; background:#34211e; color:#ffcdc8; }
+.account-signout-actions button:hover:not(:disabled) { border-color:#71e681; }
+.account-signout-actions button:focus-visible { outline:2px solid #71e681; outline-offset:2px; }
+.account-signout-actions button:disabled { opacity:.55; cursor:wait; }
+:root[data-theme='light'] .account-signout-overlay { background:rgba(32,43,60,.38); }
+:root[data-theme='light'] .account-signout-dialog { border-color:var(--shop-border); background:var(--shop-surface); color:var(--shop-text); box-shadow:0 24px 70px rgba(32,43,60,.2); }
+:root[data-theme='light'] .account-signout-dialog > p { color:var(--shop-muted); }
+:root[data-theme='light'] .account-signout-dialog .account-signout-error { color:#b42318; }
+:root[data-theme='light'] .account-signout-actions button { border-color:var(--shop-border); background:#f5f0e7; color:var(--shop-text); }
+:root[data-theme='light'] .account-signout-actions .account-signout-confirm { border-color:#e7b7b0; background:#fff0ed; color:#a83225; }
 .member-account .member-account-heading {
   display: flex;
   align-items: center;
@@ -7,6 +28,31 @@
 
 .member-account-heading > div { min-width: 0; }
 .member-account-heading p { overflow-wrap: anywhere; }
+.member-account-heading-copy { display:flex; flex:1; flex-direction:column; align-items:flex-start; justify-content:center; gap:5px; }
+.member-account-name-line { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; column-gap:6px; width:100%; min-width:0; min-height:28px; }
+.member-account-name-line .shop-account-name { grid-column:2; width:max-content; max-width:38ch; min-width:0; margin:0; overflow-wrap:anywhere; text-align:center; }
+.account-inline-edit-trigger { position:static; grid-column:3; justify-self:start; display:grid; place-items:center; width:24px; height:24px; padding:0; border:0; border-radius:5px; background:transparent; color:#71e681; cursor:pointer; }
+.account-inline-edit-trigger:hover { background:#15231a; }
+.account-inline-edit-trigger svg { width:13px; height:13px; }
+.account-inline-edit-trigger:focus-visible, .account-inline-edit button:focus-visible { outline:2px solid #71e681; outline-offset:2px; }
+.account-inline-edit { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:8px; width:min(100%,272px); min-width:0; margin-inline:auto; }
+.account-inline-edit input { width:100%; min-width:0; min-height:38px; padding:7px 10px; border:1px solid #526b58; border-radius:7px; outline:0; background:#101713; color:#f5f7f5; font:600 14px Manrope,sans-serif; text-align:center; }
+.account-inline-edit input:focus-visible { border-color:#71e681; box-shadow:0 0 0 3px rgba(113,230,129,.2); }
+.account-inline-edit-actions { display:flex; justify-content:center; gap:8px; }
+.account-inline-edit button { display:grid; place-items:center; width:28px; height:28px; padding:0; border:1px solid #33463a; border-radius:7px; background:#142019; color:#b8c5bc; cursor:pointer; }
+.account-inline-edit button[type='submit'] { border-color:#71e681; background:#71e681; color:#101713; }
+.account-inline-edit button:hover { border-color:#71e681; }
+.account-inline-edit button:disabled { opacity:.55; cursor:wait; }
+.account-inline-edit svg { width:17px; height:17px; }
+.account-inline-error { margin:5px 0 0; color:#ffaaa2; font:500 11px/1.5 Manrope,sans-serif; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+@media (max-width:800px) {
+  .member-account .sell-page-heading.member-account-heading { flex-direction:column; align-items:center; gap:14px; margin:20px 0 28px; text-align:center; }
+  .member-account .sell-page-heading.member-account-heading .member-account-heading-copy { width:100%; flex:initial; align-items:center; }
+  .member-account .sell-page-heading .shop-account-name { margin:0; text-align:center; }
+  .member-account .shop-verified { margin-top:0; }
+}
 
 .member-account-avatar {
   display: grid;
@@ -28,18 +74,23 @@
   object-fit: cover;
 }
 
+.member-account .sell-page-panel { display: flex; flex: 1; flex-direction: column; }
+
+.member-account-controls { display: grid; gap: 13px; margin-top: 16px; }
+.member-account-group { min-width: 0; }
+.member-account-group > h2 { margin: 0; color: #8fa197; font: 700 10px/1.2 Manrope,sans-serif; letter-spacing: .12em; text-transform: uppercase; }
 .member-account-links {
   display: grid;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 5px;
+  margin-top: 6px;
 }
 
 .member-account-links :is(a, button) {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
-  padding: 10px 14px;
+  min-height: 44px;
+  padding: 8px 12px;
   border: 1px solid #2a3a31;
   border-radius: 8px;
   background: #0e231b;
@@ -50,5 +101,37 @@
   cursor: pointer;
 }
 
-.member-account-links svg { width: 20px; color: #6aff83; }
+.member-account-links svg { width: 20px; color: var(--shop-green,#71e681); }
 .member-account-links a svg:last-child { margin-left: auto; }
+.member-account-links .install-app-arrow { flex: none; width: 18px; height: 18px; margin-left: auto; }
+.member-account-links .account-theme-setting { justify-content: flex-start; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px; border: 1px solid var(--shop-border,#35483b); border-radius: 8px; background: var(--shop-surface,#1b2720); color: var(--shop-text,#f5f7f5); text-align: left; }
+.member-account-links .account-theme-setting:hover { transform: none; box-shadow: none; }
+.account-theme-setting .theme-switch-setting-copy { display: grid; flex: 1; gap: 4px; }
+.account-theme-setting .theme-switch-setting-copy strong { color: inherit; font: 650 14px Manrope,sans-serif; }
+.account-theme-setting .theme-switch-setting-copy small { color: var(--shop-muted,#a7b5ac); font: 400 12px/1.4 Manrope,sans-serif; }
+.member-account-group--account .member-account-links > button:last-child { color: #f0b0a9; }
+.member-account-group--account .member-account-links > button:last-child svg { color: #f0a39a; }
+.member-account-links .install-app-button { min-height: 44px; }
+.member-account .member-account-links .push-settings { box-sizing:border-box; min-height:52px; padding:8px 12px; border:1px solid var(--shop-border,#35483b); border-radius:8px; background:var(--shop-surface,#1b2720); color:var(--shop-text,#f5f7f5); }
+.member-account .push-settings-copy span { color:var(--shop-muted,#a7b5ac); }
+.account-sign-out { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:44px; margin-top:auto; padding:8px 12px; border:1px solid #2a3a31; border-radius:8px; background:transparent; color:#d3ddd6; font:600 13px Manrope,sans-serif; cursor:pointer; }
+.account-sign-out svg { width:17px; height:17px; color:#f0a39a; }
+.account-sign-out:hover { border-color:#754a45; background:#1b211e; color:#fff0ee; }
+.account-sign-out:disabled { opacity:.55; cursor:wait; }
+
+@media (max-width:800px) {
+  .member-account {
+    box-sizing: border-box;
+    min-width: 0;
+    padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .member-account .sell-page-panel { min-width: 0; }
+  .account-page-topbar { margin-top:8px; }
+  .member-account .member-account-controls { min-width: 0; }
+
+  .member-account .member-account-group[aria-labelledby='account-preferences-heading'] .member-account-links { gap: 8px; margin-top: 8px; }
+  .member-account .member-account-links .push-settings { min-height:52px; padding:8px 12px; border:1px solid var(--shop-border,#35483b); border-radius:8px; background:var(--shop-surface,#1b2720); }
+  .member-account .member-account-links .install-app-button { justify-content:flex-start; min-height:52px; margin-top:0; padding:10px 12px; border:1px solid var(--shop-border,#2a3a31); border-radius:8px; background:var(--shop-surface,#0e231b); }
+  .member-account .account-sign-out { flex: 0 0 auto; }
+}

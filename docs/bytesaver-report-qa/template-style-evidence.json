@@ -1,0 +1,145 @@
+{
+  "input": "C:\\Users\\USER\\Downloads\\ITec144_Final_Project_Requirements_Template.docx",
+  "fonts_by_char_count": {
+    "Times New Roman": 2754
+  },
+  "direct_run_formatting_runs": 93,
+  "direct_paragraph_formatting_paragraphs": 30,
+  "heading_like_paragraphs_not_heading_style": [
+    {
+      "para_index": 6,
+      "text": "[PROJECT TITLE]",
+      "style": "Normal"
+    },
+    {
+      "para_index": 27,
+      "text": "Prepared by:\n[NAME OF STUDENT 1]\n[NAME OF STUDENT 2]\n[NAME OF STUDENT 3]",
+      "style": "Normal"
+    },
+    {
+      "para_index": 29,
+      "text": "\nSubmitted to: [INSTRUCTOR'S NAME]\nDate Submitted: [MONTH DAY, YEAR]",
+      "style": "Normal"
+    },
+    {
+      "para_index": 75,
+      "text": "Project Title",
+      "style": "Normal"
+    },
+    {
+      "para_index": 77,
+      "text": "System Name",
+      "style": "Normal"
+    },
+    {
+      "para_index": 79,
+      "text": "Course / Section",
+      "style": "Normal"
+    },
+    {
+      "para_index": 81,
+      "text": "Project Members",
+      "style": "Normal"
+    },
+    {
+      "para_index": 83,
+      "text": "Instructor",
+      "style": "Normal"
+    },
+    {
+      "para_index": 85,
+      "text": "Client / Intended Users",
+      "style": "Normal"
+    },
+    {
+      "para_index": 87,
+      "text": "Deployment URL",
+      "style": "Normal"
+    },
+    {
+      "para_index": 89,
+      "text": "Date",
+      "style": "Normal"
+    },
+    {
+      "para_index": 91,
+      "text": "Entity / Table",
+      "style": "Normal"
+    },
+    {
+      "para_index": 92,
+      "text": "Purpose",
+      "style": "Normal"
+    },
+    {
+      "para_index": 93,
+      "text": "Primary Key",
+      "style": "Normal"
+    },
+    {
+      "para_index": 94,
+      "text": "Foreign Key(s) / Relationships",
+      "style": "Normal"
+    }
+  ],
+  "examples": {
+    "direct_run_formatting": [
+      {
+        "para_index": 6,
+        "run_text": "[",
+        "style": "Normal"
+      },
+      {
+        "para_index": 6,
+        "run_text": "PROJECT",
+        "style": "Normal"
+      },
+      {
+        "para_index": 6,
+        "run_text": " TITLE]",
+        "style": "Normal"
+      },
+      {
+        "para_index": 11,
+        "run_text": "\nA Final Project Submitted to the",
+        "style": "Normal"
+      },
+      {
+        "para_index": 11,
+        "run_text": "\nDepartment of Information Technology",
+        "style": "Normal"
+      }
+    ],
+    "direct_paragraph_formatting": [
+      {
+        "para_index": 18,
+        "text": "",
+        "style": "Normal"
+      },
+      {
+        "para_index": 75,
+        "text": "Project Title",
+        "style": "Normal"
+      },
+      {
+        "para_index": 76,
+        "text": "[Enter project title]",
+        "style": "Normal"
+      },
+      {
+        "para_index": 77,
+        "text": "System Name",
+        "style": "Normal"
+      },
+      {
+        "para_index": 78,
+        "text": "[Enter system name]",
+        "style": "Normal"
+      }
+    ]
+  },
+  "notes": [
+    "Direct formatting is not always wrong, but it often causes inconsistent output when templates change.",
+    "Heading-like paragraphs not using Heading styles can break TOC and accessibility."
+  ]
+}

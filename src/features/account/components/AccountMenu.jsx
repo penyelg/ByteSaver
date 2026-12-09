@@ -5,7 +5,7 @@ import { supabase } from '../../../lib/supabase';
 import '../styles/AccountMenu.css';
 
 // Show the signed-in account summary, optional admin navigation, and sign-out action.
-export default function AccountMenu({ session, onReviewIdentities }) {
+export default function AccountMenu({ session, profile, onReviewIdentities }) {
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef(null);
 
@@ -30,6 +30,7 @@ export default function AccountMenu({ session, onReviewIdentities }) {
 
   // Providers supply different metadata fields; fall back to the email prefix or a generic account label.
   const displayName =
+    profile?.display_name ||
     session.user.user_metadata?.display_name ||
     session.user.email?.split("@")[0] ||
     "member";
@@ -80,6 +81,7 @@ export default function AccountMenu({ session, onReviewIdentities }) {
             </span>
           </div>
           <div className="account-divider" />
+          <Link className="sign-out-button" role="menuitem" to="/account" onClick={() => setAccountOpen(false)}>My Account</Link>
           <Link className="sign-out-button" role="menuitem" to="/listings/manage" onClick={() => setAccountOpen(false)}>Manage Listings</Link>
           <Link className="sign-out-button" role="menuitem" to="/reservations" onClick={() => setAccountOpen(false)}>My Reservations</Link>
           {onReviewIdentities && <button className="sign-out-button" type="button" role="menuitem" onClick={() => { setAccountOpen(false); onReviewIdentities(); }}>Admin dashboard</button>}

@@ -1,9 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
+import ListingSpecDropdown from "../../listings/components/ListingSpecDropdown";
 import { MobileBrand } from "../../../components/mobile/MobileNavigation";
 import { supabase } from "../../../lib/supabase";
 import { getBarangays, getProfile } from "../services/profileService";
 import { submitIdentity } from "../services/verificationService";
+import { saveDisplayName } from "../services/displayNameService";
+import { normalizeDisplayName, usesGoogleSignIn } from "../utils/displayName";
 import {
   ID_TYPES,
   normalizeMobile,
@@ -12,7 +15,7 @@ import {
 import '../styles/account.css';
 import '../styles/ProfileSetupPage.css';
 
-const STEPS = ["Name and number", "Location", "Identification"];
+const STEPS = ["Name and number", "Location", "ID photo"];
 
 // Guide the applicant through personal details, location, and a private ID submission.
 export default function ProfileSetupPage({
@@ -23,10 +26,12 @@ export default function ProfileSetupPage({
   onReviewIdentities,
 }) {
   const [step, setStep] = useState(0);
+  const requiresDisplayName = usesGoogleSignIn(session.user);
   const stepHeading = useRef(null);
   const [barangays, setBarangays] = useState([]);
   // Keep all steps’ values in the parent component so Back/Continue preserves the entered details.
   const [details, setDetails] = useState({
+    displayName: profile?.display_name || "",
     fullName: profile?.full_name || "",
     address: profile?.address || "",
     phone: profile?.phone || "",
@@ -98,11 +103,28 @@ export default function ProfileSetupPage({
       setStep(0);
       return setError(
         details.fullName.trim().length < 2
-          ? "Enter your full name as shown on your ID."
-          : "Enter a Philippine mobile number such as 09123456789 or +639123456789.",
+          ? "Enter your full name as it appears on your ID."
+          : "Enter a Philippine mobile number, such as 09123456789 or +639123456789.",
       );
     }
-    if (step === 0) return setStep(1);
+    if (step === 0) {
+      if (requiresDisplayName) {
+        let displayName;
+        try { displayName = normalizeDisplayName(details.displayName); }
+        catch (failure) { return setError(failure.message); }
+        setSaving(true);
+        try {
+          const savedName = await saveDisplayName(session.user.id, displayName);
+          setDetails((current) => ({ ...current, displayName: savedName }));
+        } catch (failure) {
+          setError(failure.message || "Unable to save your display name. Please try again.");
+          setSaving(false);
+          return;
+        }
+        setSaving(false);
+      }
+      return setStep(1);
+    }
     if (
       details.address.trim().length < 3 ||
       !barangays.some(
@@ -111,7 +133,7 @@ export default function ProfileSetupPage({
     ) {
       setStep(1);
       return setError(
-        "Enter your street / sitio / purok and select your barangay.",
+        "Enter your street, sitio, or purok and select your barangay.",
       );
     }
     if (step === 1) return setStep(2);
@@ -119,7 +141,7 @@ export default function ProfileSetupPage({
     const photoError = validateIdentityPhoto(file);
     if (photoError) return setError(photoError);
     if (!acknowledged)
-      return setError("Please acknowledge the ID review notice.");
+      return setError("Check the box to submit your ID for review.");
     setSaving(true);
     try {
       await submitIdentity(session.user.id, details, file);
@@ -132,6 +154,7 @@ export default function ProfileSetupPage({
           address: details.address.trim(),
           phone: normalizeMobile(details.phone),
           barangay_id: details.barangayId,
+          ...(requiresDisplayName ? { display_name: details.displayName.trim() } : {}),
           verification: { status: "pending_review" },
         });
       } else onComplete(data);
@@ -149,12 +172,12 @@ export default function ProfileSetupPage({
       className={`profile-setup-shell profile-setup-page${step === 2 ? " profile-setup-shell--identification" : ""}`}
     >
       <section className="profile-setup-panel">
-        <span className="section-index">ACCOUNT VERIFICATION / REQUIRED</span>
+        <span className="section-index">Account verification</span>
         <MobileBrand />
-        <h1>Let’s get you verified.</h1>
+        <h1>Verify your account</h1>
         <p className="profile-setup-intro">
-          Complete your details and submit a valid ID. An administrator must
-          approve your account before you can buy or sell.
+          Enter your name, phone number, and address, then submit a valid ID. An
+          administrator must approve your account before you can buy or sell.
         </p>
         {/* Derive completed/current/upcoming step appearances from the active step index. */}
         <nav
@@ -197,11 +220,11 @@ export default function ProfileSetupPage({
         </nav>
         {profile?.verification?.status === "rejected" && (
           <div className="profile-setup-error" role="status">
-            <strong>Your submission needs an update.</strong>
+            <strong>Update your submission.</strong>
             <br />
             {profile.verification.review_reason}
             <br />
-            Correct your details or photo and submit again.
+            Update the details or photo, then submit again.
           </div>
         )}
         {error && (
@@ -220,9 +243,11 @@ export default function ProfileSetupPage({
             <p>
               {
                 [
-                  "Start with the name on your ID and your mobile number.",
-                  "Tell us where you’re located in Isabel, Leyte.",
-                  "Add a clear photo of your valid ID for administrator review.",
+              requiresDisplayName
+                ? "Choose the public name other ByteSaver members will see, then enter the name on your ID and your mobile number."
+                : "Enter the name on your ID and a mobile number for order coordination.",
+                  "Add your address in Isabel, Leyte.",
+                  "Upload a clear photo of a valid ID.",
                 ][step]
               }
             </p>
@@ -234,6 +259,22 @@ export default function ProfileSetupPage({
                 <legend className="verification-sr-only">
                   Name and number
                 </legend>
+                {requiresDisplayName && (
+                  <label>
+                    Display name
+                    <input
+                      name="displayName"
+                      autoComplete="nickname"
+                      value={details.displayName}
+                      onChange={update}
+                      minLength={2}
+                      maxLength={40}
+                      required
+                      placeholder="Name shown to ByteSaver members"
+                    />
+                    <small>This public name appears on your listings and reservations. You can change it later in My Account.</small>
+                  </label>
+                )}
                 <label>
                   Full name
                   <input
@@ -259,8 +300,8 @@ export default function ProfileSetupPage({
                     placeholder="09123456789"
                   />
                   <small>
-                    For order coordination. We check the format; ownership is
-                    not verified by SMS.
+                    We use this number to arrange orders. We check its format,
+                    but don’t verify ownership by SMS.
                   </small>
                 </label>
               </fieldset>
@@ -269,7 +310,7 @@ export default function ProfileSetupPage({
               <fieldset disabled={saving || Boolean(loadError)}>
                 <legend className="verification-sr-only">Location</legend>
                 <label>
-                  Street / sitio / purok
+                  Street, sitio, or purok
                   <input
                     name="address"
                     autoComplete="street-address"
@@ -278,27 +319,20 @@ export default function ProfileSetupPage({
                     minLength={3}
                     maxLength={500}
                     required
-                    placeholder="House number, street, sitio or purok"
+                    placeholder="House number, street, sitio, or purok"
                   />
                 </label>
                 <label>
-                  Barangay · Isabel, Leyte
-                  <select
+                  Barangay
+                  <ListingSpecDropdown
                     name="barangayId"
                     value={details.barangayId}
+                    placeholder={loading ? "Loading barangays…" : "Select your barangay"}
+                    options={barangays.map((barangay) => ({ value: barangay.id, label: barangay.name }))}
                     onChange={update}
                     disabled={loading || !barangays.length}
                     required
-                  >
-                    <option value="">
-                      {loading ? "Loading barangays…" : "Select your barangay"}
-                    </option>
-                    {barangays.map((barangay) => (
-                      <option key={barangay.id} value={barangay.id}>
-                        {barangay.name}
-                      </option>
-                    ))}
-                  </select>
+                  />
                   {!loading && !barangays.length && (
                     <small>
                       Barangays could not be loaded. Reload to try again.
@@ -312,22 +346,19 @@ export default function ProfileSetupPage({
                 <legend className="verification-sr-only">Identification</legend>
                 <label>
                   ID type
-                  <select
+                  <ListingSpecDropdown
                     name="idType"
                     value={details.idType}
+                    placeholder="Select ID type"
+                    options={ID_TYPES.map((type) => ({ value: type, label: type }))}
                     onChange={update}
                     required
-                  >
-                    <option value="">Select ID type</option>
-                    {ID_TYPES.map((type) => (
-                      <option key={type}>{type}</option>
-                    ))}
-                  </select>
+                  />
                 </label>
                 <p className="verification-help">
-                  Photograph the side showing your name and photo. Keep all
-                  corners visible and avoid glare. JPG, PNG, or WebP, up to 5
-                  MB.
+                  Photograph the side that shows your name and photo. Keep all
+                  corners in frame and avoid glare. Upload a JPG, PNG, or WebP
+                  image up to 5 MB.
                 </p>
                 <div className="photo-actions">
                   <label className="photo-picker">
@@ -366,9 +397,8 @@ export default function ProfileSetupPage({
                   </figure>
                 )}
                 <div className="verification-notice">
-                  Your ID photo is private and available to you and authorized
-                  administrators for account review. It will not appear on your
-                  marketplace profile or listings.
+                  Only you and authorized administrators can view this photo.
+                  It won’t appear on your profile or listings.
                 </div>
                 <label className="verification-consent">
                   <input
@@ -378,8 +408,8 @@ export default function ProfileSetupPage({
                     required
                   />
                   <span>
-                    I understand that my ID and the details above will be
-                    submitted for administrator review.
+                    I agree to submit my ID and the details above for
+                    administrator review.
                   </span>
                 </label>
               </fieldset>

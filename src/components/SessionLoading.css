@@ -1,0 +1,10 @@
+.session-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 24px;
+  background: var(--shop-bg, #101713);
+  color: var(--shop-muted, #a7b5ac);
+}
+
+.session-loading__indicator { display: grid; justify-items: center; gap: 16px; font: 500 14px Manrope, sans-serif; text-align: center; }

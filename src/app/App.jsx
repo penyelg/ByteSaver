@@ -16,30 +16,86 @@ import useCart from '../features/cart/hooks/useCart'
 import MyReservations from '../features/reservations/MyReservations'
 import ReservationPaymentPage from '../features/reservations/ReservationPaymentPage'
 import AccountPage from '../features/account/pages/AccountPage'
+import DisplayNameSetupPage from '../features/account/pages/DisplayNameSetupPage'
+import { usesGoogleSignIn } from '../features/account/utils/displayName'
 import MobileNavigation from '../components/mobile/MobileNavigation'
+import { supabase } from '../lib/supabase'
+import { fetchCachedMarketplaceListing } from '../features/marketplace/services/marketplaceService'
+import SessionLoading from '../components/SessionLoading'
+import FirstLaunchSplash from '../components/FirstLaunchSplash'
+import LoadingIndicator from '../components/LoadingIndicator'
+
+const FIRST_LAUNCH_SPLASH_KEY = 'bytesaver:first-mobile-launch-splash-shown'
+
+function shouldShowFirstLaunchSplash() {
+  if (typeof window === 'undefined' || !window.matchMedia('(max-width: 800px) and (pointer: coarse)').matches) return false
+  try { return window.sessionStorage.getItem(FIRST_LAUNCH_SPLASH_KEY) !== 'true' }
+  catch { return false }
+}
 
 export default function App() {
+  const [showFirstLaunchSplash, setShowFirstLaunchSplash] = useState(shouldShowFirstLaunchSplash)
+  const completeFirstLaunchSplash = React.useCallback(() => {
+    try { window.sessionStorage.setItem(FIRST_LAUNCH_SPLASH_KEY, 'true') } catch {}
+    setShowFirstLaunchSplash(false)
+  }, [])
   const [page, setPage] = useState('home')
   const location = useLocation()
   const navigate = useNavigate()
-  const openAdmin = () => { setPage('admin'); navigate('/admin'); }
-  const openMarketplace = () => { setPage('browse'); navigate('/'); }
+  const openAdmin = () => { setPage('admin'); navigate('/admin') }
+  const openMarketplace = () => { setPage('browse'); navigate('/') }
   const openSell = () => navigate('/listings/new')
-  const verifyOwnAccount = () => { setPage('verify'); navigate('/'); }
-  const [selectedListing, setSelectedListing] = useState(null)
+  const verifyOwnAccount = () => { setPage('verify'); navigate('/') }
+  const listingId = location.pathname.match(/^\/listing\/([0-9a-f-]+)$/i)?.[1] || null
+  const [selectedListing, setSelectedListing] = React.useState(null)
+  const [listingLoading, setListingLoading] = React.useState(false)
+  const [listingError, setListingError] = React.useState('')
   const { cartItems, loadCart, clearCart, addToCart, removeFromCart } = useCart()
   const { session, profile, profileError, completeProfile, refreshProfile } = useSession({ loadCart, clearCart })
 
-  if (session === undefined) return <div className="auth-loading">CHECKING SESSION…</div>
+  React.useEffect(() => {
+    if (!listingId || !supabase) {
+      setSelectedListing(null)
+      setListingLoading(false)
+      return
+    }
+    let active = true
+    const controller = new AbortController()
+    setSelectedListing(null)
+    setListingLoading(true)
+    setListingError('')
+    fetchCachedMarketplaceListing(supabase, listingId, controller.signal)
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) throw error
+        if (!data) throw new Error('This listing is unavailable.')
+        setSelectedListing(data)
+      })
+      .catch((error) => {
+        if (active && error.name !== 'AbortError') setListingError(error.message || 'Unable to load this listing.')
+      })
+      .finally(() => { if (active) setListingLoading(false) })
+    return () => { active = false; controller.abort() }
+  }, [listingId])
+
+  const openListing = (listing) => navigate(`/listing/${listing.id}`, {
+    state: { from: location.pathname + location.search },
+  })
+
+  if (showFirstLaunchSplash) return <FirstLaunchSplash onComplete={completeFirstLaunchSplash} />
+  if (session === undefined) return <SessionLoading />
   if (session) {
     if (profile?.access?.status === 'suspended') return <AccountSuspendedPage access={profile.access} onRefresh={refreshProfile} />
     const approved = isIdentityApproved(profile);
     // Reviewers can reach their queue without approving their own identity.
     if (profile?.is_admin && (location.pathname.startsWith('/admin') || page === 'admin' || page === 'home' && location.pathname === '/' || !approved && page !== 'verify')) {
-      return <AdminDashboardPage session={session} onMarketplace={approved ? openMarketplace : undefined} onVerify={!approved ? verifyOwnAccount : undefined} />
+      return <AdminDashboardPage session={session} onVerify={!approved ? verifyOwnAccount : undefined} />
+    }
+    if (!profileError && approved && usesGoogleSignIn(session.user) && !profile?.display_name?.trim()) {
+      return <DisplayNameSetupPage session={session} profile={profile} onComplete={completeProfile} />
     }
     if (location.pathname.startsWith('/admin') && !profileError) {
-      return <main className="profile-setup-shell"><section className="profile-setup-panel"><h1>Administrator access required.</h1><p className="profile-setup-intro">This workspace is available to authorized administrators.</p><button className="profile-setup-submit" onClick={openMarketplace}>Back to your account</button></section></main>
+      return <main className="profile-setup-shell"><section className="profile-setup-panel"><h1>Administrator access required.</h1><p className="profile-setup-intro">Your account can’t open this page.</p><button className="profile-setup-submit" onClick={openMarketplace}>Back to marketplace</button></section></main>
     }
     if (!profileError && profile?.verification?.status === 'pending_review') {
       return <VerificationPendingPage verification={profile.verification} onRefresh={refreshProfile} onReviewIdentities={profile.is_admin ? openAdmin : undefined} />
@@ -58,7 +114,7 @@ export default function App() {
       />
     }
     const memberView = (screen, content) => (
-      <MobileNavigation screen={screen} onBrowse={openMarketplace}>{content}</MobileNavigation>
+      <MobileNavigation screen={screen} userId={session?.user?.id} onBrowse={openMarketplace}>{content}</MobileNavigation>
     )
 
     if (location.pathname === '/reservations') return memberView('reservations', <MyReservations onBack={openMarketplace} />)
@@ -66,11 +122,16 @@ export default function App() {
       const reservationId = new URLSearchParams(location.search).get('reservation') || ''
       return memberView('payment', <ReservationPaymentPage key={reservationId} reservationId={reservationId} onBrowse={openMarketplace} />)
     }
-    if (location.pathname === '/account') return memberView('account', <AccountPage session={session} profile={profile} onBack={openMarketplace} onAdmin={profile.is_admin ? openAdmin : undefined} />)
+    if (location.pathname === '/account') return memberView('account', <AccountPage session={session} profile={profile} onBack={openMarketplace} onAdmin={profile.is_admin ? openAdmin : undefined} onProfileChange={completeProfile} />)
     if (location.pathname === '/listings/manage') return memberView('manage', <ManageListingsPage key={session.user.id} sellerId={session.user.id} onBack={openMarketplace} onSell={openSell} />)
     if (location.pathname === '/listings/new') return memberView('sell', <SellListingPage session={session} onBack={openMarketplace} />)
-    if (page === 'details' && selectedListing) return memberView('details', <ListingDetailsPage listing={selectedListing} onBack={openMarketplace} onAddToCart={(listing) => addToCart(session.user.id, listing)} />)
-    return memberView('browse', <MarketplacePage session={session} onReviewIdentities={profile.is_admin ? openAdmin : undefined} cartItems={cartItems} onRemoveFromCart={(item) => removeFromCart(session.user.id, item)} onSell={openSell} onViewListing={(listing) => { setSelectedListing(listing); setPage('details') }} />)
+    if (listingId) {
+      if (listingLoading) return memberView('details', <main className="details-page" aria-busy="true"><div className="details-listing-loading" role="status" aria-live="polite"><LoadingIndicator /><span>Loading listing…</span></div></main>)
+      if (!selectedListing) return memberView('details', <main className="details-page"><p role="alert">{listingError || 'This listing is unavailable.'}</p><button className="back-button" type="button" onClick={openMarketplace}>Back to marketplace</button></main>)
+      const goBack = () => location.state?.from ? navigate(-1) : openMarketplace()
+      return memberView('details', <ListingDetailsPage listing={selectedListing} onBack={goBack} onAddToCart={(listing) => addToCart(session.user.id, listing)} />)
+    }
+    return memberView('browse', <MarketplacePage session={session} profile={profile} onReviewIdentities={profile.is_admin ? openAdmin : undefined} cartItems={cartItems} onRemoveFromCart={(item) => removeFromCart(session.user.id, item)} onAddToCart={(listing) => addToCart(session.user.id, listing)} onSell={openSell} onViewListing={openListing} />)
   }
   return <AuthPage />
 }

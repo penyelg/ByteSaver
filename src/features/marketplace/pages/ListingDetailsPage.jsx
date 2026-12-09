@@ -1,16 +1,32 @@
 import React from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ImageOff } from 'lucide-react'
 import ReserveListing from '../../reservations/ReserveListing'
+import { supabase } from '../../../lib/supabase'
+import { fetchCachedSellerPublicProfile } from '../services/marketplaceService'
+import SellerIdentity from '../components/SellerIdentity'
 import { MobileBrand } from '../../../components/mobile/MobileNavigation'
 import '../styles/ListingDetailsPage.css';
 
 export default function ListingDetailsPage({ listing, onBack, onAddToCart }) {
   const [cartMessage, setCartMessage] = React.useState('')
+  const [seller, setSeller] = React.useState(null)
+  const [imageFailed, setImageFailed] = React.useState(false)
   const specs = listing.specs && typeof listing.specs === 'object' ? listing.specs : {}
   const imageUrl = listing.image_url || ''
   const price = listing.price === null || listing.price === undefined ? 'PRICE ON REQUEST' : `₱${Number(listing.price).toLocaleString()}`
 
   const title = `${listing.brand || ''} ${listing.model || ''}`.trim() || 'Untitled listing'
+
+  React.useEffect(() => {
+    if (!supabase || !listing.seller_id) return undefined
+    const controller = new AbortController()
+    fetchCachedSellerPublicProfile(supabase, listing.seller_id, controller.signal)
+      .then(({ data, error }) => { if (!error && !controller.signal.aborted) setSeller(data) })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [listing.seller_id])
+
+  React.useEffect(() => { setImageFailed(false) }, [listing.id, imageUrl])
 
   const handleAddToCart = async () => {
     const result = await onAddToCart?.(listing)
@@ -21,26 +37,25 @@ export default function ListingDetailsPage({ listing, onBack, onAddToCart }) {
 
   return <main className="details-page product-details-page">
     <MobileBrand />
-    <button className="back-button" type="button" onClick={onBack}><ArrowLeft aria-hidden="true" /> BACK TO MARKETPLACE</button>
+    <button className="back-button" type="button" onClick={onBack}><ArrowLeft aria-hidden="true" /> Back to marketplace</button>
     <section className="details-layout">
       <div className="details-media-column">
         <div className="details-image">
-          <span className="details-image-label">PRODUCT PHOTO / 01</span>
-          {imageUrl ? <img src={imageUrl} alt={title} /> : <span>{(listing.category || 'Hardware').slice(0, 3).toUpperCase()}</span>}
+          {imageUrl && !imageFailed
+            ? <><img src={imageUrl} alt={title} onError={() => setImageFailed(true)} /><span className="details-image-label">Seller photo</span></>
+            : <div className="details-image-placeholder"><ImageOff aria-hidden="true" /><span>Product photo unavailable</span></div>}
         </div>
-        <div className="details-media-note"><span>●</span> Seller-provided image</div>
       </div>
-      <div className="details-copy">
-        <span className="section-index">LISTING / 03</span>
+      <div className="details-copy product-buybox">
         <div className="details-heading-row"><span className="details-category">{listing.category || 'Hardware'}</span><span className="details-condition-badge">{listing.condition || 'Pre-owned'}</span></div>
         <h1>{title}</h1>
-        <div className="details-price-row"><strong className="details-price">{price}</strong><span className="details-trust">● TECH VERIFIED</span></div>
-        <ReserveListing key={listing.id} listingId={listing.id} />
-        <button className="details-add-cart details-save-item" type="button" onClick={handleAddToCart}>ADD TO CART <span>↗</span></button>
-        {cartMessage && <div className="details-cart-message">{cartMessage}</div>}
-        <div className="details-facts"><div><span>CONDITION</span><strong>{listing.condition || 'Pre-owned'}</strong></div><div><span>CATEGORY</span><strong>{listing.category || 'Hardware'}</strong></div></div>
-        <div className="details-section"><h2>Description</h2><p>{listing.description || 'No description provided.'}</p></div>
-        {Object.keys(specs).length > 0 && <div className="details-section"><h2>Specifications</h2><dl>{Object.entries(specs).map(([key, value]) => <div key={key}><dt>{key.replaceAll('_', ' ')}</dt><dd>{value}</dd></div>)}</dl></div>}
+        <div className="details-price-row"><strong className="details-price">{price}</strong></div>
+        {seller && <div className="product-seller"><SellerIdentity name={seller.name} avatarUrl={seller.avatar_url} /></div>}
+        <ReserveListing key={listing.id} listingId={listing.id} listing={listing} onAddToCart={handleAddToCart} cartMessage={cartMessage} />
+      </div>
+      <div className="product-information">
+        <section className="details-section product-description"><h2>Description</h2><p>{listing.description || 'No description provided.'}</p></section>
+        {Object.keys(specs).length > 0 && <section className="details-section product-specifications"><h2>Specifications</h2><dl>{Object.entries(specs).map(([key, value]) => <div key={key}><dt>{key.replaceAll('_', ' ')}</dt><dd>{value}</dd></div>)}</dl></section>}
       </div>
     </section>
   </main>
