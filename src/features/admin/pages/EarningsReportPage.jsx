@@ -21,7 +21,7 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 export default function EarningsReportPage() {
-  const [days, setDays] = useState(30);
+  const [days, setDays] = useState(7);
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -64,7 +64,7 @@ export default function EarningsReportPage() {
 
   return <section className="earnings-report" aria-labelledby="earnings-report-title" aria-busy={loading}>
     <div className="earnings-report-heading">
-      <div><h2 id="earnings-report-title">Reservation fee earnings</h2><p>Confirmed reservation fees received by ByteSaver. Item prices are paid directly to sellers.</p></div>
+      <div><h2 id="earnings-report-title">Reservation fee earnings</h2></div>
       <div className="earnings-report-actions">
         <label className="earnings-range">Reporting period
           <ListingSpecDropdown name="reporting-period" value={days} placeholder="Choose reporting period" options={[
@@ -87,7 +87,7 @@ export default function EarningsReportPage() {
         <article><span className="earnings-stat-icon"><Activity size={18} aria-hidden="true" /></span><div><small>Average fee</small><strong>{loading ? 'Loading…' : exactMoney.format(average)}</strong></div></article>
       </div>
       <section className="earnings-chart" aria-label={`Daily fees and paid reservations in the last ${days} days`}>
-        <div className="earnings-chart-heading"><div><h3>Fees and reservations</h3><p>Track revenue alongside the number of successful reservations</p></div><span className="earnings-chart-period">{days === 365 ? 'MONTHLY' : 'DAILY'}</span></div>
+        <div className="earnings-chart-heading"><h3>Fees and reservations</h3><span className="earnings-chart-period">{days === 365 ? 'MONTHLY' : 'DAILY'}</span></div>
         <div className="earnings-legend" aria-hidden="true"><span><i className="earnings-legend-fees" />Fees received</span><span><i className="earnings-legend-reservations" />Paid reservations</span></div>
         {loading ? <p className="earnings-report-message" role="status">Loading report…</p> : chartData.some((item) => Number(item.amount) > 0 || Number(item.paid_reservations) > 0) ? <div className="earnings-chart-canvas">
           <ResponsiveContainer width="100%" height="100%">

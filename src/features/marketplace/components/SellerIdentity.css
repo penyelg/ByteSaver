@@ -1,0 +1,8 @@
+.seller-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.seller-identity-avatar { display: grid; place-items: center; flex: none; width: 48px; height: 48px; overflow: hidden; border: 1px solid var(--shop-border, #35483b); border-radius: 50%; background: var(--shop-bg, #101713); color: var(--shop-green, #71e681); }
+.seller-identity-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.seller-identity-avatar svg { width: 22px; height: 22px; }
+.seller-identity-copy { display: grid; gap: 3px; min-width: 0; }
+.seller-identity-label { color: var(--shop-muted, #a7b5ac); font-size: 11px; }
+.seller-identity-copy strong { overflow-wrap: anywhere; color: var(--shop-text, #f5f7f5); font-size: 14px; line-height: 1.4; }
+.seller-identity--compact .seller-identity-avatar { width: 42px; height: 42px; }

@@ -1,0 +1,41 @@
+.jelly-loader {
+  --uib-size: 4.5rem;
+  --uib-speed: 1.75s;
+  --uib-color: var(--shop-green, #71e681);
+  position: relative;
+  display: block;
+  flex: 0 0 var(--uib-size);
+  width: var(--uib-size);
+  height: var(--uib-size);
+}
+
+.jelly-loader--small { --uib-size: 2.8rem; }
+.jelly-triangle { position: relative; display: block; width: var(--uib-size); height: var(--uib-size); filter: url(#uib-jelly-triangle-ooze); animation: jelly-triangle-rotate 2.4s linear infinite; transform-origin: center; }
+.jelly-triangle__dot, .jelly-triangle::before, .jelly-triangle::after { content: ''; position: absolute; width: 33%; height: 33%; border-radius: 50%; background: var(--uib-color); box-shadow: 0 0 20px color-mix(in srgb, var(--uib-color) 28%, transparent); }
+.jelly-triangle__dot { top: 6%; left: 30%; animation: jelly-triangle-grow var(--uib-speed) ease infinite; }
+.jelly-triangle::before { right: 0; bottom: 6%; animation: jelly-triangle-grow var(--uib-speed) ease -1.165s infinite; }
+.jelly-triangle::after { bottom: 6%; left: 0; animation: jelly-triangle-grow var(--uib-speed) ease -.583s infinite; }
+.jelly-triangle__traveler { position: absolute; top: 6%; left: 30%; width: 33%; height: 33%; border-radius: 50%; background: var(--uib-color); animation: jelly-triangle-travel var(--uib-speed) ease infinite; }
+.jelly-maker { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+@keyframes jelly-triangle-travel {
+  0%, 100% { transform: none; }
+  33.333% { transform: translate(120%, 175%); }
+  66.666% { transform: translate(-95%, 175%); }
+}
+
+@keyframes jelly-triangle-grow {
+  0%, 100% { transform: scale(1.5); }
+  20%, 70% { transform: none; }
+}
+
+@keyframes jelly-triangle-rotate { to { transform: rotate(360deg); } }
+
+/* This loader stays animated when the site-wide reduced-motion rule is active. */
+@media (prefers-reduced-motion: reduce) {
+  .jelly-triangle { animation: jelly-triangle-rotate 2.4s linear infinite !important; }
+  .jelly-triangle__dot { animation: jelly-triangle-grow var(--uib-speed) ease infinite !important; }
+  .jelly-triangle__traveler { animation: jelly-triangle-travel var(--uib-speed) ease infinite !important; }
+  .jelly-triangle::before { animation: jelly-triangle-grow var(--uib-speed) ease -1.165s infinite !important; }
+  .jelly-triangle::after { animation: jelly-triangle-grow var(--uib-speed) ease -.583s infinite !important; }
+}

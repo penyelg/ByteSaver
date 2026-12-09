@@ -1,12 +1,12 @@
 import React from 'react';
 import { ClipboardList, Heart, LayoutGrid, Plus, Search, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import wordmark from '../../../assets/bytesaver-wordmark-primary.png';
+import BrandLogo from '../../../components/theme/BrandLogo';
 import AccountMenu from '../../account/components/AccountMenu';
 import '../styles/marketplace.css';
 import '../styles/MarketplaceHeader.css';
 
-export default function MarketplaceHeader({ session, cartItems, onSell, onOpenCart, onReviewIdentities, query, onSearch }) {
+export default function MarketplaceHeader({ session, profile, cartItems, onSell, onOpenCart, onReviewIdentities, query, onSearch }) {
   return (
     <header className="marketplace-header">
       <a
@@ -14,10 +14,7 @@ export default function MarketplaceHeader({ session, cartItems, onSell, onOpenCa
         href="#browse"
         aria-label="ByteSaver marketplace home"
       >
-        <img
-          src={wordmark}
-          alt="ByteSaver — Smart Upgrades. Lighter Price."
-        />
+        <BrandLogo alt="ByteSaver — Smart Upgrades. Lighter Price." />
       </a>
       <nav className="marketplace-nav" aria-label="Main navigation">
         <a className="active" href="#browse">
@@ -75,7 +72,7 @@ export default function MarketplaceHeader({ session, cartItems, onSell, onOpenCa
           <span>{cartItems.length}</span>
         </button>
       </div>
-      <AccountMenu session={session} onReviewIdentities={onReviewIdentities} />
+      <AccountMenu session={session} profile={profile} onReviewIdentities={onReviewIdentities} />
     </header>
   );
 }

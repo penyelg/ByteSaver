@@ -1,3 +1,5 @@
+import logoUrl from '../../../assets/bytesaver-wordmark-primary.png';
+
 const encoder = new TextEncoder();
 const peso = new Intl.NumberFormat('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const whole = new Intl.NumberFormat('en-PH');
@@ -33,6 +35,29 @@ function downloadBlob(blob, filename) {
 
 function filenameFor(days, ext) {
   return `bytesaver-earnings-${days}-days-${reportDate()}.${ext}`;
+}
+
+async function loadLogoPng() {
+  const response = await fetch(logoUrl);
+  if (!response.ok) throw new Error('Unable to load the ByteSaver logo for export.');
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+async function loadLogoJpeg() {
+  const image = new Image();
+  image.src = logoUrl;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Unable to prepare the ByteSaver logo for PDF export.');
+  context.fillStyle = '#173B26';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0);
+  const encoded = canvas.toDataURL('image/jpeg', 0.94).split(',')[1];
+  const binary = atob(encoded);
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
 
 function xml(value) {
@@ -85,7 +110,7 @@ function makeZip(files) {
   let offset = 0;
   for (const [name, text] of Object.entries(files)) {
     const nameBytes = encoder.encode(name);
-    const data = encoder.encode(text);
+    const data = typeof text === 'string' ? encoder.encode(text) : text;
     const crc = crc32(data);
     const localHeader = littleEndian(30, [[0, 0x04034b50, 4], [4, 20, 2], [6, 0, 2], [8, 0, 2], [10, 0, 2], [12, 0x21, 2], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, nameBytes.length, 2], [28, 0, 2]]);
     localParts.push(localHeader, nameBytes, data);
@@ -111,7 +136,7 @@ function xlsxStyles() {
 </styleSheet>`;
 }
 
-export function exportEarningsXlsx({ report, days }) {
+export async function exportEarningsXlsx({ report, days }) {
   const rows = report?.daily || [];
   const total = Number(report?.total) || 0;
   const paidCount = Number(report?.paid_reservations) || 0;
@@ -119,7 +144,7 @@ export function exportEarningsXlsx({ report, days }) {
   const generated = new Date().toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' });
   const excelDay = (key) => Math.floor((dateFromKey(key) - new Date(Date.UTC(1899, 11, 30))) / 86400000);
   const sheetRows = [];
-  sheetRows.push(`<row r="1" ht="29" customHeight="1">${xlsxCell('A1', 'ByteSaver | Reservation fee earnings', 1)}</row>`);
+  sheetRows.push(`<row r="1" ht="38" customHeight="1"><c r="A1" s="1"/>${xlsxCell('B1', 'Reservation fee earnings', 1)}</row>`);
   sheetRows.push(`<row r="2" ht="21" customHeight="1">${xlsxCell('A2', `${periodLabel(days)}. Generated ${generated}`, 2)}</row>`);
   sheetRows.push(`<row r="4" ht="20">${xlsxCell('A4', 'TOTAL FEES RECEIVED', 3)}${xlsxCell('C4', 'PAID RESERVATIONS', 3)}${xlsxCell('E4', 'AVERAGE FEE', 3)}</row>`);
   sheetRows.push(`<row r="5" ht="26">${xlsxCell('A5', total, 6, 'number')}${xlsxCell('C5', paidCount, 7, 'number')}${xlsxCell('E5', average, 6, 'number')}</row>`);
@@ -138,15 +163,21 @@ export function exportEarningsXlsx({ report, days }) {
   <sheetFormatPr defaultRowHeight="20"/><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="3" width="23" customWidth="1"/><col min="4" max="6" width="12" customWidth="1"/></cols>
   <sheetData>${sheetRows.join('')}</sheetData>
   <autoFilter ref="A7:C${totalRow - 1}"/>
-  <mergeCells count="8"><mergeCell ref="A1:F1"/><mergeCell ref="A2:F2"/><mergeCell ref="A4:B4"/><mergeCell ref="C4:D4"/><mergeCell ref="E4:F4"/><mergeCell ref="A5:B5"/><mergeCell ref="C5:D5"/><mergeCell ref="E5:F5"/></mergeCells>
-  <pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0" paperSize="9"/></worksheet>`;
+  <mergeCells count="8"><mergeCell ref="B1:F1"/><mergeCell ref="A2:F2"/><mergeCell ref="A4:B4"/><mergeCell ref="C4:D4"/><mergeCell ref="E4:F4"/><mergeCell ref="A5:B5"/><mergeCell ref="C5:D5"/><mergeCell ref="E5:F5"/></mergeCells>
+  <pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0" paperSize="9"/><drawing r:id="rId1"/></worksheet>`;
   const workbook = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Earnings Report" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+  const logo = await loadLogoPng();
+  const drawing = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>45720</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>34290</xdr:rowOff></xdr:from><xdr:ext cx="1188720" cy="312420"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="ByteSaver wordmark"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1188720" cy="312420"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>`;
   const files = {
-    '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>`,
     '_rels/.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
     'xl/workbook.xml': workbook,
     'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
     'xl/worksheets/sheet1.xml': worksheet,
+    'xl/worksheets/_rels/sheet1.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>`,
+    'xl/drawings/drawing1.xml': drawing,
+    'xl/drawings/_rels/drawing1.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/bytesaver-wordmark.png"/></Relationships>`,
+    'xl/media/bytesaver-wordmark.png': logo,
     'xl/styles.xml': xlsxStyles(),
   };
   downloadBlob(new Blob([makeZip(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), filenameFor(days, 'xlsx'));
@@ -215,7 +246,7 @@ function makePdfPage({ page, pageCount, rows, start, end, report, days, generate
   let content = '';
   content += pdfRect(0, 754, 612, 38, '173B26');
   content += pdfRect(0, 754, 8, 38, '51C477');
-  content += pdfText(38, 768, 'ByteSaver', 11, 'F2', 'FFFFFF');
+  content += 'q 132 0 0 34.68 38 755.66 cm /Logo Do Q\n';
   content += pdfText(38, 724, 'Reservation fee earnings', 20, 'F2', '173B26');
   content += pdfText(38, 706, `${periodLabel(days)}   Generated ${generated}`, 9, 'F1', '63766A');
 
@@ -269,10 +300,11 @@ function makePdfPage({ page, pageCount, rows, start, end, report, days, generate
   return content;
 }
 
-function encodePdf(contents) {
+function encodePdf(contents, logo) {
   const pageCount = contents.length;
   const regularFontId = 3 + pageCount * 2;
   const boldFontId = regularFontId + 1;
+  const logoId = boldFontId + 1;
   const objects = [];
   objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
   const pageIds = contents.map((_, index) => 3 + index * 2);
@@ -281,25 +313,41 @@ function encodePdf(contents) {
     const pageId = 3 + index * 2;
     const streamId = pageId + 1;
     const length = encoder.encode(stream).length;
-    objects[pageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${regularFontId} 0 R /F2 ${boldFontId} 0 R >> >> /Contents ${streamId} 0 R >>`;
+    objects[pageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${regularFontId} 0 R /F2 ${boldFontId} 0 R >> /XObject << /Logo ${logoId} 0 R >> >> /Contents ${streamId} 0 R >>`;
     objects[streamId] = `<< /Length ${length} >>\nstream\n${stream}endstream`;
   });
   objects[regularFontId] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
   objects[boldFontId] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
-  let pdf = '%PDF-1.4\n';
+  objects[logoId] = { prefix: `<< /Type /XObject /Subtype /Image /Width ${logo.width} /Height ${logo.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.bytes.length} >>\nstream\n`, bytes: logo.bytes, suffix: '\nendstream' };
+  const parts = [];
+  let offset = 0;
   const offsets = [0];
+  const append = (textOrBytes) => {
+    const bytes = typeof textOrBytes === 'string' ? encoder.encode(textOrBytes) : textOrBytes;
+    parts.push(bytes);
+    offset += bytes.length;
+  };
+  append('%PDF-1.4\n');
   for (let id = 1; id < objects.length; id += 1) {
-    offsets[id] = encoder.encode(pdf).length;
-    pdf += `${id} 0 obj\n${objects[id]}\nendobj\n`;
+    offsets[id] = offset;
+    append(`${id} 0 obj\n`);
+    if (objects[id]?.bytes) {
+      append(objects[id].prefix);
+      append(objects[id].bytes);
+      append(objects[id].suffix);
+      append('\n');
+    } else append(`${objects[id]}\n`);
+    append('endobj\n');
   }
-  const xrefOffset = encoder.encode(pdf).length;
-  pdf += `xref\n0 ${objects.length}\n0000000000 65535 f \n`;
-  for (let id = 1; id < objects.length; id += 1) pdf += `${String(offsets[id]).padStart(10, '0')} 00000 n \n`;
-  pdf += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
-  return encoder.encode(pdf);
+  const xrefOffset = offset;
+  let trailer = `xref\n0 ${objects.length}\n0000000000 65535 f \n`;
+  for (let id = 1; id < objects.length; id += 1) trailer += `${String(offsets[id]).padStart(10, '0')} 00000 n \n`;
+  trailer += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+  append(trailer);
+  return joinBytes(parts);
 }
 
-export function exportEarningsPdf({ report, days }) {
+export async function exportEarningsPdf({ report, days }) {
   const rawRows = report?.daily || [];
   const rows = reportRowsForPdf(rawRows, days);
   const chartRows = days === 365
@@ -329,5 +377,6 @@ export function exportEarningsPdf({ report, days }) {
     days,
     generated,
   }));
-  downloadBlob(new Blob([encodePdf(pages)], { type: 'application/pdf' }), filenameFor(days, 'pdf'));
+  const logo = await loadLogoJpeg();
+  downloadBlob(new Blob([encodePdf(pages, { bytes: logo, width: 975, height: 256 })], { type: 'application/pdf' }), filenameFor(days, 'pdf'));
 }

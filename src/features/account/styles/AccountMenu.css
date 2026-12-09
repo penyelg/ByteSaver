@@ -99,12 +99,43 @@
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
   width: 246px;
+  min-height: 270px;
+  box-sizing: border-box;
   padding: 12px;
-  border: 1px solid rgba(106, 255, 131, .24);
-  border-radius: 10px;
-  background: #0b1713;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
+  border: 1px solid rgba(106, 255, 131, .35);
+  border-radius: 11px;
+  background: linear-gradient(150deg, #14271d, #0a1712 72%);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, .52), inset 0 1px rgba(255, 255, 255, .035), 0 0 22px rgba(106, 255, 131, .07);
+  animation: spec-panel-in .14s ease-out;
+}
+
+.account-dropdown .sign-out-button {
+  color: #c7d4cd;
+  font: 500 11px Manrope, sans-serif;
+  letter-spacing: .01em;
+  text-transform: none;
+}
+
+.account-dropdown .sign-out-button:hover {
+  background: rgba(106, 255, 131, .1);
+  color: #f3fff5;
+}
+
+.account-dropdown .sign-out-button:last-child {
+  margin-top: auto;
+  border-top: 1px solid rgba(155, 181, 167, .13);
+  border-radius: 0 0 7px 7px;
+  padding-top: 12px;
+  color: #ffaaa4;
+}
+
+.account-dropdown .sign-out-button:last-child:hover {
+  background: rgba(255, 120, 110, .09);
+  color: #ffd0ca;
 }
 
 .account-summary {

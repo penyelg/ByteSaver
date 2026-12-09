@@ -9,9 +9,9 @@ const cors = {
 };
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: cors });
-const feeCents = Number(Deno.env.get("RESERVATION_FEE_CENTAVOS") ?? 10000);
 const holdMinutes = Number(Deno.env.get("RESERVATION_HOLD_MINUTES") ?? 1440);
-const fee = feeCents / 100;
+const reservationFee = (price: number) =>
+  Math.round(Math.round(price * 100) / 20) / 100;
 const localReturnTargets = new Map([
   ["localhost", "http://localhost:5173/"],
   ["127.0.0.1", "http://127.0.0.1:5173/"],
@@ -60,11 +60,20 @@ Deno.serve(async (request) => {
       return json({ error: "An active, approved account is required." }, 403);
 
     if (body.action === "list") {
-      const result = await admin.rpc("list_my_listing_reservations", {
+      const page = Number.isSafeInteger(body.page) ? Math.min(Math.max(body.page, 1), 100_000) : 1;
+      const limit = Number.isSafeInteger(body.page_size) ? Math.min(Math.max(body.page_size, 1), 50) : 5;
+      const selectedId = typeof body.selected_id === "string" && uuid.test(body.selected_id)
+        ? body.selected_id
+        : null;
+      const result = await admin.rpc("list_my_listing_reservations_page", {
         p_user: user.id,
+        p_is_seller: body.is_seller === true,
+        p_limit: limit,
+        p_offset: (page - 1) * limit,
+        p_selected_id: selectedId,
       });
       if (result.error) throw result.error;
-      return json({ reservations: result.data });
+      return json(result.data);
     }
     if (!uuid.test(body.id ?? ""))
       return json({ error: "Invalid listing or reservation." }, 400);
@@ -103,9 +112,6 @@ Deno.serve(async (request) => {
     if (body.action !== "quote" && body.action !== "checkout")
       return json({ error: "Unknown action." }, 400);
     if (
-      !Number.isSafeInteger(feeCents) ||
-      feeCents <= 0 ||
-      feeCents > 100000000 ||
       !Number.isSafeInteger(holdMinutes) ||
       holdMinutes <= 0 ||
       holdMinutes > 10080
@@ -117,9 +123,11 @@ Deno.serve(async (request) => {
         .from("listings")
         .select("seller_id, price, reservation_contact_allowed")
         .eq("id", body.id)
+        .eq("moderation_status", "approved")
         .maybeSingle();
       if (listing.error) throw listing.error;
       if (!listing.data) return json({ error: "Listing unavailable." }, 404);
+      const fee = reservationFee(Number(listing.data.price));
       const [active, sellerEligibility, sellerContact] = await Promise.all([
         admin.from("listing_reservations")
           .select("status, expires_at, buyer_id, checkout_url")
@@ -177,9 +185,10 @@ Deno.serve(async (request) => {
       return json({ error: "The checkout return address must use HTTPS." }, 503);
     }
     if (
-      body.fee !== fee ||
       body.holdMinutes !== holdMinutes ||
-      !Number.isFinite(body.price)
+      !Number.isFinite(body.price) ||
+      !Number.isFinite(body.fee) ||
+      body.fee !== reservationFee(body.price)
     ) {
       return json(
         {
@@ -189,6 +198,7 @@ Deno.serve(async (request) => {
       );
     }
     const attempt = crypto.randomUUID();
+    const fee = reservationFee(body.price);
     const started = await admin.rpc("start_listing_reservation", {
       p_id: attempt,
       p_listing: body.id,

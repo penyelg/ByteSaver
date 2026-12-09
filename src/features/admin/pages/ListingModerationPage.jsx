@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, ChevronRight, EyeOff, Package, RefreshCw, Search, 
 import { Link } from 'react-router-dom';
 import { supabase } from '../../../lib/supabase';
 import { moderationLabels } from '../../listings/utils/moderation';
+import ListingSpecDropdown from '../../listings/components/ListingSpecDropdown';
 import { getManagedUser } from '../services/userManagementService';
 import '../styles/ListingModerationPage.css';
 
@@ -120,24 +121,28 @@ function ListingReview({ listing, onDecision, onClose }) {
         <button className="admin-secondary-button" type="button" aria-label="Close listing review" disabled={saving} onClick={onClose}><X size={18} aria-hidden="true" /></button>
       </div>
     </header>
-    <ListingPhoto listing={listing} />
-    <dl className="admin-listing-facts">
-      <div><dt>Price</dt><dd>{formatPrice(listing.price)}</dd></div>
-      <div><dt>Condition</dt><dd>{listing.condition || 'Unspecified'}</dd></div>
-    </dl>
-    {listing.description && <section className="admin-listing-section">
-      <h3>Description</h3>
-      <p className="admin-listing-description">{listing.description}</p>
-    </section>}
-    {specifications.length > 0 && <section className="admin-listing-section">
-      <h3>Specifications</h3>
-      <dl className="admin-listing-specs">
-        {specifications.map(([key, value]) => (
-          <div key={key}><dt>{key.replaceAll('_', ' ')}</dt><dd>{String(value ?? '')}</dd></div>
-        ))}
+    <div className="admin-listing-review-body">
+    <div className="admin-listing-overview">
+      <ListingPhoto listing={listing} />
+      <dl className="admin-listing-facts">
+        <div><dt>Price</dt><dd>{formatPrice(listing.price)}</dd></div>
+        <div><dt>Condition</dt><dd>{listing.condition || 'Unspecified'}</dd></div>
       </dl>
-    </section>}
-    <details className="admin-listing-section" onToggle={(event) => {
+    </div>
+    <div className="admin-listing-information">
+      {listing.description && <section className="admin-listing-section admin-listing-description-section">
+        <h3>Description</h3>
+        <p className="admin-listing-description">{listing.description}</p>
+      </section>}
+      {specifications.length > 0 && <section className="admin-listing-section">
+        <h3>Specifications</h3>
+        <dl className="admin-listing-specs">
+          {specifications.map(([key, value]) => (
+            <div key={key}><dt>{key.replaceAll('_', ' ')}</dt><dd>{String(value ?? '')}</dd></div>
+          ))}
+        </dl>
+      </section>}
+      <details className="admin-listing-section admin-listing-history-section" onToggle={(event) => {
       if (event.currentTarget.open) setHistoryOpened(true);
     }}>
     <summary>Decision history</summary>
@@ -160,6 +165,8 @@ function ListingReview({ listing, onDecision, onClose }) {
       </div>
     )}
     </details>
+    </div>
+    </div>
     <section className="admin-listing-decision" aria-label="Moderation actions">
       {decision ? <form onSubmit={(event) => { event.preventDefault(); submitDecision(decision); }}>
         <label>Reason shown to the seller
@@ -224,7 +231,11 @@ export default function ListingModerationPage() {
     setRevision((value) => value + 1);
   }
 
-  return <div className="admin-card admin-listing-workspace">
+  return <section className="admin-card admin-listing-workspace" aria-labelledby="admin-listing-queue-title" aria-busy={!listings && !error}>
+    <header className="admin-listing-page-heading">
+      <div><span className="admin-eyebrow">MARKETPLACE QUALITY</span><h2 id="admin-listing-queue-title">Listing review queue</h2><p>Review listing details, then approve or send clear feedback to the seller.</p></div>
+      {listings?.length > 0 && <span className="admin-listing-result-count">{page * pageSize + 1}–{page * pageSize + Math.min(pageSize, listings.length)} shown</span>}
+    </header>
     <div className="admin-listing-toolbar">
       <div className="admin-listing-filters" role="group" aria-label="Filter by moderation status">
         {Object.entries(moderationLabels).map(([value, label]) => (
@@ -239,14 +250,14 @@ export default function ListingModerationPage() {
         <button className="admin-secondary-button" type="submit">Search</button>
         {search && <button className="admin-text-button" type="button" onClick={() => { setSearchInput(''); setSearch(''); setPage(0); }}>Clear</button>}
       </form>
-      <label>Sort by <select value={sort} onChange={(event) => { setSort(event.target.value); setPage(0); }}>
-        <option value="oldest">Oldest first</option><option value="newest">Newest first</option>
-      </select></label>
+      <label>Sort by <ListingSpecDropdown name="sort" value={sort} placeholder="Sort listings" options={[
+        { value: 'oldest', label: 'Oldest first' }, { value: 'newest', label: 'Newest first' },
+      ]} onChange={(event) => { setSort(event.target.value); setPage(0); }} /></label>
     </div>
     {notice && <p className="admin-listing-notice" role="status">{notice}</p>}
-    {error && <p className="admin-error" role="alert">{error}</p>}
+    {error && <p className="admin-error admin-listing-load-error" role="alert">{error}</p>}
     {!listings && !error && <p className="admin-empty" role="status">Loading listings…</p>}
-    {listings?.length === 0 && <div className="admin-listing-placeholder"><Package aria-hidden="true" /><strong>{search ? 'No listings match your search' : filter === 'pending' ? 'No listings waiting for review' : `No ${moderationLabels[filter].toLowerCase()} listings`}</strong></div>}
+    {listings?.length === 0 && <div className="admin-listing-placeholder" role="status"><Package aria-hidden="true" /><strong>{search ? 'No listings match your search' : filter === 'pending' ? 'No listings waiting for review' : `No ${moderationLabels[filter].toLowerCase()} listings`}</strong></div>}
     {listings?.length > 0 && <div className="admin-table-scroll">
       <table className="admin-table admin-listing-table" aria-label="Listings">
         <thead><tr><th scope="col">Listing</th><th scope="col">Price</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col"><span className="admin-sr-only">Action</span></th></tr></thead>
@@ -265,10 +276,10 @@ export default function ListingModerationPage() {
       </table>
     </div>}
     {selected && <ListingReview key={selected.id + ':' + selected.moderation_revision} listing={selected} onDecision={handleDecision} onClose={() => setSelectedId(null)} />}
-    {listings && (page > 0 || listings.length > pageSize) && <div className="admin-listing-pagination">
+    {listings && (page > 0 || listings.length > pageSize) && <nav className="admin-listing-pagination" aria-label="Listing pages">
       <button type="button" className="admin-secondary-button" disabled={page === 0} onClick={() => { setSelectedId(null); setPage(page - 1); }}>Previous</button>
-      <span>Page {page + 1}</span>
+      <span aria-current="page">Page {page + 1}</span>
       <button type="button" className="admin-secondary-button" disabled={listings.length <= pageSize} onClick={() => { setSelectedId(null); setPage(page + 1); }}>Next</button>
-    </div>}
-  </div>;
+    </nav>}
+  </section>;
 }

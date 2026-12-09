@@ -1,5 +1,5 @@
 import React from 'react'
-import wordmark from '../../assets/bytesaver-wordmark-primary.png'
+import BrandLogo from '../theme/BrandLogo'
 
 export default function BrandPanel() {
   return (
@@ -7,12 +7,12 @@ export default function BrandPanel() {
       <div className="brand-panel__grid" />
       <div className="brand-panel__content">
         <div className="eyebrow"><span className="status-dot" /> MARKETPLACE / ISABEL</div>
-        <img className="brand-mark" src={wordmark} alt="ByteSaver" />
-        <p className="brand-panel__lead">The smarter way to upgrade your setup.</p>
+        <BrandLogo className="brand-mark" alt="ByteSaver" />
+        <p className="brand-panel__lead">Pre-owned hardware from sellers in Isabel.</p>
         <div className="signal-list" aria-label="Product benefits">
-          <span><b>01</b> Pre-owned hardware, all in one place</span>
-          <span><b>02</b> More performance for your budget</span>
-          <span><b>03</b> Built for people who know their gear</span>
+          <span>Compare listings from sellers in Isabel</span>
+          <span>Browse hardware at different prices</span>
+          <span>List parts you no longer need</span>
         </div>
         <div className="brand-panel__footer">SMART UPGRADES. LIGHTER PRICE.</div>
       </div>

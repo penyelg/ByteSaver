@@ -6,46 +6,41 @@ security definer
 set search_path = ''
 as $$
 declare
+  report_days integer := greatest(1, least(coalesce(p_days, 30), 365));
   report jsonb;
+  local_today date := (now() at time zone 'Asia/Manila')::date;
 begin
-  if not bytesaver_private.is_administrator() then
-    raise exception using errcode = '42501', message = 'Administrator access required.';
+  if auth.uid() is null or not bytesaver_private.is_administrator() then
+    raise exception 'Administrator access is required.';
   end if;
 
-  if p_days is null or p_days not in (7, 30, 90, 365) then
-    raise exception using errcode = '22023', message = 'Choose a supported reporting period.';
-  end if;
-
-  with calendar as (
-    select (pg_catalog.timezone('Asia/Manila', pg_catalog.now())::date - offsets.day_offset)::date as day
-    from pg_catalog.generate_series(0, p_days - 1) as offsets(day_offset)
-  ), daily as (
+  with daily as (
     select
-      calendar.day,
-      coalesce(pg_catalog.sum(reservation.fee), 0)::numeric(12, 2) as amount,
-      pg_catalog.count(reservation.id)::integer as paid_count
-    from calendar
+      calendar.day::date as report_date,
+      coalesce(sum(reservation.fee), 0)::numeric(12, 2) as amount,
+      count(reservation.id)::integer as paid_count
+    from generate_series(
+      (local_today - (report_days - 1))::timestamp,
+      local_today::timestamp,
+      interval '1 day'
+    ) as calendar(day)
     left join public.listing_reservations as reservation
-      on reservation.paid_at >= (calendar.day::timestamp at time zone 'Asia/Manila')
-      and reservation.paid_at < ((calendar.day + 1)::timestamp at time zone 'Asia/Manila')
+      on reservation.paid_at >= (calendar.day::date::timestamp at time zone 'Asia/Manila')
+      and reservation.paid_at < ((calendar.day::date + 1)::timestamp at time zone 'Asia/Manila')
       and reservation.status in ('reserved', 'sold')
-    group by calendar.day
+    group by calendar.day::date
   )
-  select pg_catalog.jsonb_build_object(
-    'total', coalesce(pg_catalog.sum(daily.amount), 0),
-    'paid_reservations', coalesce(pg_catalog.sum(daily.paid_count), 0),
-    'daily', coalesce(
-      pg_catalog.jsonb_agg(
-        pg_catalog.jsonb_build_object(
-          'date', pg_catalog.to_char(daily.day, 'YYYY-MM-DD'),
-          'amount', daily.amount,
-          'paid_reservations', daily.paid_count
-        ) order by daily.day
-      ),
-      '[]'::jsonb
-    )
-  )
-  into report
+  select jsonb_build_object(
+    'total', coalesce(sum(daily.amount), 0),
+    'paid_reservations', coalesce(sum(daily.paid_count), 0),
+    'daily', coalesce(jsonb_agg(
+      jsonb_build_object(
+        'date', to_char(daily.report_date, 'YYYY-MM-DD'),
+        'amount', daily.amount,
+        'paid_reservations', daily.paid_count
+      ) order by daily.report_date
+    ), '[]'::jsonb)
+  ) into report
   from daily;
 
   return report;
