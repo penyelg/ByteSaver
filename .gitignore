@@ -21,6 +21,13 @@ npm-debug.log*
 .cache/
 .vite/
 *.tsbuildinfo
+supabase/.temp/
+
+# Local agent skills and generated tool hooks
+.agents/
+.devin/
+.impeccable/
+.codex/
 
 # IDE and editor files
 .idea/
