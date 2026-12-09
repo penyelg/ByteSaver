@@ -3,6 +3,7 @@ import { CircleCheck, Clock3, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MobileBrand } from '../../components/mobile/MobileNavigation';
 import { peso, reservationDate, reservationRequest } from './reservationService';
+import { sellerPayout } from './pricing';
 import '../marketplace/styles/ListingDetailsPage.css';
 import './ReservationPaymentPage.css';
 import { downloadReservationReceiptImage } from './receiptImage';
@@ -79,10 +80,13 @@ export default function ReservationPaymentPage({ reservationId, onBrowse }) {
         {confirmed && (
           <dl className="payment-result-details">
             <div><dt>Item</dt><dd>{reservation.item_name || 'Hardware listing'}</dd></div>
-            <div><dt>Reservation fee paid</dt><dd>{peso.format(reservation.fee)}</dd></div>
+            <div><dt>Reservation fee paid to ByteSaver (5%)</dt><dd>{peso.format(reservation.fee)}</dd></div>
             <div><dt>Payment reference</dt><dd>{reservation.xendit_payment_id}</dd></div>
             <div><dt>Hold expiry</dt><dd>{reservationDate.format(new Date(reservation.expires_at))} (Philippine time)</dd></div>
-            {reservation.status === 'reserved' && !expired && <div><dt>Item price</dt><dd>{peso.format(reservation.item_price)}</dd></div>}
+            {reservation.status === 'reserved' && !expired && <>
+              <div><dt>Remaining amount to seller (95%)</dt><dd>{peso.format(sellerPayout(reservation.item_price))}</dd></div>
+              <div><dt>Full listed price (100%)</dt><dd>{peso.format(reservation.item_price)}</dd></div>
+            </>}
           </dl>
         )}
         <div className="payment-result-actions">

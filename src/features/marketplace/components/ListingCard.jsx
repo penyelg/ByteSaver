@@ -78,7 +78,7 @@ export default function ListingCard({ listing, onView, onAddToCart, isInCart = f
           <b>
             {price === null
               ? "PRICE ON REQUEST"
-              : `₱${Number(price).toLocaleString()}`}
+              : `₱${Number(price).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           </b>
           <div className="listing-actions">
             <button

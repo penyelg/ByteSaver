@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../../lib/supabase'
 import { getProfile } from '../../account/services/profileService'
 import { isIdentityApproved } from '../../account/utils/verification'
+import { sellerPayout } from '../../reservations/pricing'
 import { MobileBrand } from '../../../components/mobile/MobileNavigation'
 import ListingImageCropper from '../components/ListingImageCropper'
 import ListingSpecDropdown from '../components/ListingSpecDropdown'
@@ -333,6 +334,7 @@ export default function SellListingPage({ session, onBack }) {
               required
               placeholder="5850"
             />
+            <small>Your entered price is the buyer’s total. ByteSaver receives 5% from that price; you receive the remaining 95%. The fee is not added on top.</small>
           </label>
           <label>
             Condition
@@ -384,10 +386,11 @@ export default function SellListingPage({ session, onBack }) {
           {step === 2 && <div className="shop-listing-review listing-form-wide">
             <img src={imagePreview} alt={`${form.brand} ${form.model}`} style={{ objectPosition: cropObjectPosition }} />
             <h2>{form.brand} {form.model}</h2><strong className="shop-review-price">₱{Number(form.price).toLocaleString('en-PH')}</strong>
+            <p>Your price is the buyer’s total, including the 5% ByteSaver fee. Your payout is the remaining 95%: ₱{sellerPayout(form.price).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.</p>
             <dl className="shop-costs"><div><dt>Category</dt><dd>{form.category}</dd></div><div><dt>Condition</dt><dd>{form.condition}</dd></div>{selectedSpecs.filter((spec) => specs[spec.spec_key]).map((spec) => <div key={spec.spec_key}><dt>{spec.label}</dt><dd>{specs[spec.spec_key]}</dd></div>)}</dl>
             <p className="shop-review-description">{form.description}</p>
             <div className="shop-review-notice"><ShieldCheck aria-hidden="true" /><p><strong>Ready for review</strong>An administrator will check your listing before it appears in Browse.</p></div>
-            <p className="shop-help">By submitting, you agree to accept reservations. During a confirmed hold, buyers can see your profile phone number. Buyers pay you directly for the item.</p>
+            <p className="shop-help">By submitting, you agree to accept reservations. During a confirmed hold, buyers can see your profile phone number. The 5% reservation fee comes out of your listed price; the buyer pays the remaining 95% directly to you.</p>
           </div>}
           <div className="shop-form-actions listing-form-wide">
             {step > 0 && <button className="shop-secondary" type="button" disabled={saving} onClick={() => { setNotice(''); setStep((current) => current - 1); }}>Back</button>}

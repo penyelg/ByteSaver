@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { peso, reservationRequest } from './reservationService';
+import { sellerPayout } from './pricing';
 import { Clock3, ShieldCheck, ShoppingBag } from 'lucide-react';
 import ShopDialog from '../../components/mobile/ShopDialog';
 
@@ -52,7 +53,7 @@ export default function ReserveListing({ listingId, listing, onAddToCart, cartMe
         canReserve ? (
           <>
             <p className="shop-availability"><ShieldCheck aria-hidden="true" /> Available to reserve</p>
-            <p>Pay a reservation bond of 5% of the item price ({peso.format(quote.fee)}). Pay the item price directly to the seller.</p>
+            <p>The 5% reservation fee ({peso.format(quote.fee)}) is deducted from the listed price, not added to it. After paying ByteSaver, pay the remaining 95% ({peso.format(sellerPayout(quote.price))}) directly to the seller.</p>
           </>
         ) : <p>The seller needs an active, approved account and a valid phone number before buyers can reserve this item.</p>
       )}
@@ -66,15 +67,16 @@ export default function ReserveListing({ listingId, listing, onAddToCart, cartMe
       {open && canReserve && <ShopDialog title="Reserve this item" onClose={() => { if (!busy) setOpen(false); }} className="reservation-sheet">
         <div className="shop-reserve-product">
           {listing?.image_url && <img src={listing.image_url} alt="" />}
-          <div><strong>{listing?.brand} {listing?.model}</strong><span>{peso.format(quote.price)}</span></div>
+          <div><strong>{listing?.brand} {listing?.model}</strong><span>Seller receives {peso.format(sellerPayout(quote.price))}</span></div>
         </div>
         <dl className="shop-costs">
-          <div><dt>Reservation fee</dt><dd>{peso.format(quote.fee)}</dd></div>
+          <div><dt>Reservation fee (5%, deducted from price)</dt><dd>{peso.format(quote.fee)}</dd></div>
           <div><dt><Clock3 aria-hidden="true" /> Hold duration</dt><dd>{quote.holdMinutes % 60 === 0 ? `${quote.holdMinutes / 60} hours` : `${quote.holdMinutes} minutes`}</dd></div>
-          <div><dt>Item price</dt><dd>{peso.format(quote.price)}</dd></div>
+          <div><dt>Pay seller directly (95%)</dt><dd>{peso.format(sellerPayout(quote.price))}</dd></div>
+          <div><dt>Full listed price (100%)</dt><dd>{peso.format(quote.price)}</dd></div>
           <div className="shop-due"><dt>Due now</dt><dd>{peso.format(quote.fee)}</dd></div>
         </dl>
-        <p className="shop-help">We’ll hold the item while checkout is open. Your reservation begins when the fee is confirmed. If checkout expires before you pay, the item returns to the marketplace.</p>
+        <p className="shop-help">The reservation fee is part of the listed price, not an extra charge. We’ll hold the item while checkout is open. Your reservation begins when the fee is confirmed. If checkout expires before you pay, the item returns to the marketplace.</p>
         {error && <p role="alert" className="shop-error">{error}</p>}
         <button className="shop-primary" type="button" disabled={busy} onClick={checkout}>{busy ? 'Opening checkout…' : 'Continue to payment'}</button>
       </ShopDialog>}

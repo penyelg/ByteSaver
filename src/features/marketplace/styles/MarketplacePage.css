@@ -207,7 +207,13 @@
   /* Reserve the full fixed mobile browse rail before the page content starts. */
   .marketplace-shell { padding-top: 0; }
   .marketplace-shell:has(.mobile-marketplace-top-shell .category-rail--expanded) { padding-top: 0; }
-  .mobile-marketplace-top-shell { display:contents; }
+  .mobile-marketplace-top-shell {
+    position: sticky;
+    top: 0;
+    z-index: 31;
+    display: block;
+    background: #07100e;
+  }
   .marketplace-body {
     display: block;
   }

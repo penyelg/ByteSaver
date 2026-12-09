@@ -5,14 +5,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 24px;
+  gap: var(--admin-space-section);
 }
 
 .overview-inbox {
   min-width: 0;
   background: var(--admin-surface);
   border: 1px solid var(--overview-rule);
-  border-radius: 8px;
+  border-radius: var(--admin-radius);
 }
 
 .overview-inbox header {
@@ -21,8 +21,8 @@
 
 .overview-inbox h2 {
   margin: 0;
-  font-size: 23px;
-  letter-spacing: -.025em;
+  font: 600 23px/1.2 'Space Grotesk', sans-serif;
+  letter-spacing: -.04em;
 }
 
 .overview-inbox header p {

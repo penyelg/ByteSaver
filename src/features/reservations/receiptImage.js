@@ -1,4 +1,5 @@
 import wordmarkAsset from '../../assets/bytesaver-wordmark-primary.png';
+import { sellerPayout } from './pricing';
 
 function roundedRect(context, x, y, width, height, radius) {
   context.beginPath();
@@ -96,7 +97,7 @@ export async function downloadReservationReceiptImage(reservation, formatMoney, 
     ['Payment reference', reservation.xendit_payment_id],
     ['Paid at · Philippine time', formatDate(new Date(reservation.paid_at))],
     ['Hold expiry · Philippine time', formatDate(new Date(reservation.expires_at))],
-    ...(reservation.status === 'reserved' && !holdEnded ? [['Item price', formatMoney(reservation.item_price)]] : []),
+    ...(reservation.status === 'reserved' && !holdEnded ? [['Pay seller directly (95%)', formatMoney(sellerPayout(reservation.item_price))]] : []),
     ['Reservation ID', reservation.id],
   ];
   const confirmationMessage = holdEnded

@@ -1,3 +1,25 @@
+.admin-card.admin-listing-workspace {
+  overflow: hidden;
+  border: 1px solid #2c3d33;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #18221c 0%, #141b17 46%, #121915 100%);
+  box-shadow: 0 16px 40px #0002;
+}
+
+.admin-listing-page-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px 22px 20px;
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-listing-page-heading h2 { margin: 8px 0 5px; font-size: clamp(19px, 2.2vw, 24px); letter-spacing: -.025em; }
+.admin-listing-page-heading p { margin: 0; color: var(--admin-muted); font-size: 12px; line-height: 1.55; }
+.admin-listing-result-count { flex: none; padding: 7px 10px; border: 1px solid #34483b; border-radius: 999px; color: #b9cbbf; font: 10px 'DM Mono', monospace; }
+.admin-listing-workspace :is(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid #8cf5a7; outline-offset: 3px; }
+
 .admin-listing-toolbar,
 .admin-listing-filters,
 .admin-listing-actions,
@@ -10,15 +32,15 @@
 
 .admin-listing-toolbar {
   justify-content: space-between;
-  padding: 16px;
+  padding: 14px 22px;
   border-bottom: 1px solid var(--admin-line);
 }
 
 .admin-listing-filters button {
-  min-height: 38px;
+  min-height: 40px;
   padding: 8px 12px;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: var(--admin-radius-control);
   background: transparent;
   color: #a9beb1;
   font: inherit;
@@ -27,10 +49,21 @@
 
 .admin-listing-filters button:hover,
 .admin-listing-filters button[aria-pressed="true"] {
-  border-color: #395f46;
-  background: #182d21;
-  color: #ccf7d7;
+  border-color: #477454;
+  background: linear-gradient(180deg, #203b2a, #192e21);
+  color: #d4f9de;
+  box-shadow: 0 0 0 1px #477454 inset, 0 5px 16px #0002;
 }
+
+.admin-listing-controls { background: #11191480; }
+.admin-listing-search > div:focus-within { border-color: #6bb780; box-shadow: 0 0 0 3px #6bb78026; }
+.admin-listing-table tbody tr { transition: background-color .16s ease; }
+.admin-listing-table tbody tr:hover { background: #1d2b22; }
+.admin-listing-table td { vertical-align: middle; }
+.admin-listing-table-item strong { font-size: 13px; }
+.admin-listing-table-item small { margin-top: 4px; font-size: 11px; }
+.admin-listing-table .admin-secondary-button { min-height: 38px; }
+.admin-listing-load-error { margin: 12px 16px; }
 
 .admin-listing-thumbnail,
 .admin-listing-photo {
@@ -38,7 +71,7 @@
   place-items: center;
   overflow: hidden;
   border: 1px solid var(--admin-line);
-  border-radius: 6px;
+  border-radius: var(--admin-radius-control);
   background: #09120e;
   color: #93ab9c;
 }
@@ -144,6 +177,8 @@
   color: #ffbcb4;
 }
 
+.admin-listing-status[data-status="hidden"] { background: #252c2a; color: #c1cdc6; }
+
 .admin-listing-facts,
 .admin-listing-specs {
   display: grid;
@@ -203,10 +238,11 @@
 }
 
 .admin-listing-decision textarea {
+  width: 100%;
   padding: 10px;
-  border: 1px solid #395546;
-  border-radius: 5px;
-  background: #0a1510;
+  border: 1px solid #405347;
+  border-radius: var(--admin-radius-control);
+  background: var(--admin-control);
   color: inherit;
   font: inherit;
   resize: vertical;
@@ -217,9 +253,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 44px;
   padding: 11px 14px;
   border: 1px solid #7a423e;
-  border-radius: 4px;
+  border-radius: var(--admin-radius-control);
   background: #2d1918;
   color: #ffc0b6;
   font-size: 12px;
@@ -270,6 +307,9 @@
     padding: 12px;
   }
 
+  .admin-listing-page-heading { align-items: start; padding: 18px 14px; }
+  .admin-listing-result-count { margin-top: 19px; }
+
   .admin-listing-filters button {
     padding-inline: 8px;
   }
@@ -298,11 +338,12 @@
 
 .admin-listing-search > div,
 .admin-listing-controls select {
+  min-width: 0;
   padding: 8px 10px;
-  border: 1px solid #394740;
-  border-radius: 6px;
-  background: #121916;
-  color: #e5ede8;
+  border: 1px solid #405347;
+  border-radius: var(--admin-radius-control);
+  background: var(--admin-control);
+  color: var(--admin-text);
 }
 
 .admin-listing-search input {
@@ -315,8 +356,19 @@
 }
 
 .admin-listing-controls label {
+  display: flex;
+  flex: 0 1 310px;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
   color: #aebdb4;
   font-size: 12px;
+}
+
+.admin-listing-controls label .listing-spec-dropdown {
+  flex: 1 1 240px;
+  width: 100%;
+  min-width: 180px;
 }
 
 .admin-listing-table-item strong,
@@ -344,21 +396,22 @@
   inset: 0;
   margin: auto;
   padding: 0;
-  width: min(680px, calc(100% - 32px));
+  width: min(920px, calc(100% - 40px));
   max-height: calc(100dvh - 32px);
   border: 1px solid var(--admin-line);
-  border-radius: 10px;
-  background: #121916;
-  color: #eaf1ed;
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface);
+  color: var(--admin-text);
   box-shadow: 0 18px 64px #0007;
 }
 
 .admin-listing-dialog::backdrop {
-  background: #040806a6;
+  background: #040806c9;
+  backdrop-filter: blur(5px);
 }
 
 .admin-listing-dialog .admin-listing-detail {
-  --review-inset: clamp(14px, 3vw, 24px);
+  --review-inset: clamp(18px, 3vw, 32px);
   display: grid;
   grid-template-rows: auto minmax(54px, 1fr) auto;
   gap: 0;
@@ -369,18 +422,177 @@
 .admin-listing-dialog .admin-listing-detail-header,
 .admin-listing-review-body,
 .admin-listing-dialog .admin-listing-decision {
-  padding: 14px var(--review-inset);
+  padding: 20px var(--review-inset);
 }
 
 .admin-listing-dialog .admin-listing-detail-header {
+  align-items: center;
+  gap: 18px;
   border-bottom: 1px solid var(--admin-line);
+  background: linear-gradient(110deg, #1a2820, #151d19 65%);
+}
+
+.admin-listing-dialog .admin-listing-detail-header > div:first-child {
+  min-width: 0;
+}
+
+.admin-listing-dialog .admin-listing-detail-header .admin-listing-meta:first-child {
+  color: #8ed09b;
+  font: 700 10px 'DM Mono', monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.admin-listing-dialog .admin-listing-detail-header h2 {
+  margin: 6px 0 9px;
+  color: #f1f6f2;
+  font: 600 clamp(28px, 4vw, 38px)/1 'Barlow Condensed', sans-serif;
+  letter-spacing: -.01em;
+}
+
+.admin-listing-dialog .admin-listing-detail-header .admin-listing-meta:not(:first-child) {
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .admin-listing-review-body {
   display: grid;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr);
+  align-items: start;
+  gap: 24px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding-block: 24px;
+}
+
+.admin-listing-overview,
+.admin-listing-information {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.admin-listing-dialog .admin-listing-photo {
+  min-height: 280px;
+  max-height: 420px;
+  border-color: #34483b;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at center, #1b2921 0%, #0b120e 78%);
+}
+
+.admin-listing-dialog .admin-listing-photo img {
+  width: 100%;
+  height: 100%;
+  max-height: 420px;
+  object-fit: contain;
+}
+
+.admin-listing-facts {
+  gap: 12px;
+}
+
+.admin-listing-facts div,
+.admin-listing-specs div {
+  padding: 14px 15px;
+  border-color: #34483b;
+  border-radius: 8px;
+  background: #111a15;
+}
+
+.admin-listing-facts dt,
+.admin-listing-specs dt {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.admin-listing-facts dd {
+  margin-top: 7px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.admin-listing-facts > div:first-child dd {
+  color: #adf2b9;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.admin-listing-section {
+  padding: 17px;
+  border: 1px solid #2d4034;
+  border-radius: 9px;
+  background: #111a15;
+}
+
+.admin-listing-section h3,
+.admin-listing-section summary {
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .04em;
+}
+
+.admin-listing-description {
+  color: #c7d5cc;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.admin-listing-specs {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.admin-listing-specs div {
+  display: grid;
+  grid-template-columns: minmax(90px, .8fr) minmax(0, 1.2fr);
+  gap: 12px;
+  padding: 9px 0;
+  border: 0;
+  border-bottom: 1px solid #26382c;
+  border-radius: 0;
+  background: transparent;
+}
+
+.admin-listing-specs div:last-child { border-bottom: 0; }
+.admin-listing-specs dd { margin: 0; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-listing-history-section { padding: 0; overflow: hidden; }
+.admin-listing-history-section summary { margin: 0; padding: 15px 17px; }
+.admin-listing-history-section[open] summary { border-bottom: 1px solid #2d4034; }
+.admin-listing-history-section > :not(summary) { margin-inline: 17px; }
+.admin-listing-history-section .admin-listing-history { margin-block: 14px; }
+.admin-listing-history-section .admin-listing-actions { padding-bottom: 14px; }
+
+.admin-listing-dialog .admin-listing-decision {
+  border-top: 1px solid var(--admin-line);
+  border-bottom: 0;
+  background: #121a15;
+}
+
+.admin-listing-decision label {
+  gap: 9px;
+  max-width: none;
+  margin-bottom: 14px;
+  color: #d8e3db;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-listing-decision textarea {
+  min-height: 86px;
+  padding: 12px 14px;
+  border-color: #3a5042;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.admin-listing-dialog .admin-listing-actions button {
+  min-height: 44px;
+  padding-inline: 16px;
 }
 
 .admin-listing-header-actions .admin-secondary-button {
@@ -401,23 +613,56 @@
     max-height: calc(100dvh - 18px);
   }
 
-  .admin-listing-table :is(th, td):nth-child(3),
-  .admin-listing-table :is(th, td):nth-child(4) {
-    display: none;
+  .admin-listing-review-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 16px;
   }
 
-  .admin-listing-table-item {
-    min-width: 125px;
+  .admin-listing-overview,
+  .admin-listing-information { gap: 12px; }
+
+  .admin-listing-dialog .admin-listing-photo {
+    min-height: 210px;
+    max-height: 280px;
   }
 
-  .admin-listing-table th,
-  .admin-listing-table td {
-    padding-inline: 8px;
-  }
+  .admin-listing-dialog .admin-listing-photo img { max-height: 280px; }
+
+  .admin-listing-dialog .admin-listing-detail-header,
+  .admin-listing-dialog .admin-listing-decision { padding-block: 16px; }
+
+  .admin-listing-table,
+  .admin-listing-table tbody { display: block; width: 100%; }
+  .admin-listing-table { white-space: normal; }
+  .admin-listing-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .admin-listing-table tbody { display: grid; gap: 10px; padding: 10px; }
+  .admin-listing-table tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 14px; border: 1px solid var(--admin-line); border-radius: var(--admin-radius-control); background: var(--admin-surface); }
+  .admin-listing-table td { display: block; min-width: 0; padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  .admin-listing-table td:first-child { grid-column: 1 / -1; }
+  .admin-listing-table td:nth-child(2)::before,
+  .admin-listing-table td:nth-child(3)::before,
+  .admin-listing-table td:nth-child(4)::before { display: block; margin-bottom: 6px; color: var(--admin-muted); font-size: 10px; font-weight: 600; }
+  .admin-listing-table td:nth-child(2)::before { content: 'Price'; }
+  .admin-listing-table td:nth-child(3)::before { content: 'Submitted'; }
+  .admin-listing-table td:nth-child(4)::before { content: 'Status'; }
+  .admin-listing-table td:last-child { grid-column: 1 / -1; }
+  .admin-listing-table td:last-child button { width: 100%; justify-content: space-between; }
+  .admin-listing-table-item { min-width: 0; align-items: flex-start; }
+  .admin-listing-table-item > span { min-width: 0; overflow-wrap: anywhere; }
+  .admin-listing-controls { align-items: stretch; }
+  .admin-listing-search { width: 100%; }
+  .admin-listing-search > div { flex: 1 1 160px; min-width: 0; }
+  .admin-listing-controls > label { flex-basis: min(310px, 100%); width: 100%; }
+  .admin-listing-controls > label .listing-spec-dropdown { min-width: 150px; }
 
   .admin-listing-search input {
     width: min(45vw, 190px);
+    font-size: 16px;
   }
+
+  .admin-listing-controls select,
+  .admin-listing-decision textarea { font-size: 16px; }
 }
 
 @media (max-height: 480px) {
@@ -428,4 +673,8 @@
   .admin-listing-review-body {
     overflow: visible;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-listing-table tbody tr { transition: none; }
 }

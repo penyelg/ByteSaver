@@ -246,7 +246,7 @@
   .shop-listing-wizard .shop-form-stage { grid-template-columns: 1fr; }
   .member-shell .shop-listing-wizard .image-preview { background: #e5e8e5; border: 0; }
   .member-shell .shop-listing-wizard .image-preview img { padding: 0; }
-  .member-shell .shop-form-actions.listing-form-wide { position: sticky; bottom: var(--mobile-tab-height, 0px); padding: 12px 0; border: none !important; outline: none !important; box-shadow: none !important; background: var(--shop-bg); z-index: 3; }
+  .member-shell .shop-form-actions.listing-form-wide { position: static; padding: 12px 0; border: none !important; outline: none !important; box-shadow: none !important; background: var(--shop-bg); }
   .member-shell .shop-form-actions.listing-form-wide::before,
   .member-shell .shop-form-actions.listing-form-wide::after { content: none !important; display: none !important; }
   .member-shell .shop-form-actions > button { outline: 0 !important; box-shadow: none !important; }

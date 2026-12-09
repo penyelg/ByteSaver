@@ -6,6 +6,7 @@ import ShopDialog from '../../components/mobile/ShopDialog';
 import LoadingIndicator from '../../components/LoadingIndicator';
 import SellerIdentity from '../marketplace/components/SellerIdentity';
 import { peso, reservationDate, reservationRequest } from './reservationService';
+import { sellerPayout } from './pricing';
 import '../marketplace/styles/ListingDetailsPage.css';
 import './MyReservations.css';
 
@@ -107,12 +108,13 @@ export default function MyReservations({ onBack }) {
       {visibleRecords?.map((record) => (
         <section className="details-section reservation-card" key={record.id}>
           <div className="shop-reservation-title"><h2>{record.item_name || 'Hardware listing'}</h2><span className="reservation-status" data-status={record.status}>{labels[record.status] || record.status}</span></div>
-          <strong className="shop-reservation-price">{peso.format(record.item_price)}</strong>
+          <strong className="shop-reservation-price">{peso.format(sellerPayout(record.item_price))} to seller</strong>
           {(!record.is_seller || record.buyer_name) && <div className="reservation-seller"><span className="reservation-seller-label">{record.is_seller ? 'Buyer' : 'Seller'}</span><SellerIdentity name={record.is_seller ? record.buyer_name : record.seller_name} avatarUrl={record.is_seller ? record.buyer_avatar_url : record.seller_avatar_url} compact /></div>}
           {['pending', 'reserved'].includes(record.status) && <p className="shop-reservation-expiry"><Clock3 aria-hidden="true" /> Ends {reservationDate.format(new Date(record.expires_at))} (Philippine time)</p>}
           <dl className="reservation-amounts">
-            <div><dt>Reservation fee</dt><dd>{peso.format(record.fee)}</dd></div>
-            <div><dt>Item price</dt><dd>{peso.format(record.item_price)}</dd></div>
+            <div><dt>Reservation fee paid to ByteSaver (5%)</dt><dd>{peso.format(record.fee)}</dd></div>
+            <div><dt>Remaining amount to seller (95%)</dt><dd>{peso.format(sellerPayout(record.item_price))}</dd></div>
+            <div><dt>Full listed price (100%)</dt><dd>{peso.format(record.item_price)}</dd></div>
           </dl>
           {record.checkout_url && <p><a href={record.checkout_url}>Resume checkout</a></p>}
           {!record.is_seller && ['reserved', 'sold'].includes(record.status) && (

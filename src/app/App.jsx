@@ -45,7 +45,6 @@ export default function App() {
   const openAdmin = () => { setPage('admin'); navigate('/admin') }
   const openMarketplace = () => { setPage('browse'); navigate('/') }
   const openSell = () => navigate('/listings/new')
-  const verifyOwnAccount = () => { setPage('verify'); navigate('/') }
   const listingId = location.pathname.match(/^\/listing\/([0-9a-f-]+)$/i)?.[1] || null
   const [selectedListing, setSelectedListing] = React.useState(null)
   const [listingLoading, setListingLoading] = React.useState(false)
@@ -89,7 +88,7 @@ export default function App() {
     const approved = isIdentityApproved(profile);
     // Reviewers can reach their queue without approving their own identity.
     if (profile?.is_admin && (location.pathname.startsWith('/admin') || page === 'admin' || page === 'home' && location.pathname === '/' || !approved && page !== 'verify')) {
-      return <AdminDashboardPage session={session} onVerify={!approved ? verifyOwnAccount : undefined} />
+      return <AdminDashboardPage session={session} />
     }
     if (!profileError && approved && usesGoogleSignIn(session.user) && !profile?.display_name?.trim()) {
       return <DisplayNameSetupPage session={session} profile={profile} onComplete={completeProfile} />

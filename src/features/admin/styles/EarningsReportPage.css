@@ -1,0 +1,44 @@
+.earnings-report { display: grid; gap: 14px; }
+.earnings-report-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.earnings-report-heading h2 { margin: 0; font-size: 20px; }
+.earnings-report-actions { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
+.earnings-range { display: grid; gap: 6px; min-width: 160px; color: var(--admin-muted); font-size: 11px; }
+.earnings-range .listing-spec-dropdown { width: 100%; }
+.earnings-range .listing-spec-dropdown-trigger { min-height: 44px; }
+.earnings-export { display: grid; gap: 6px; min-width: 190px; color: var(--admin-muted); font-size: 11px; }
+.earnings-export .listing-spec-dropdown { width: 100%; }
+.earnings-export .listing-spec-dropdown-trigger { min-height: 44px; }
+.earnings-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.earnings-stats article { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px; border: 1px solid var(--admin-line); border-radius: var(--admin-radius); background: var(--admin-surface); }
+.earnings-stat-icon { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 8px; background: #20372a; color: #a3e6b5; }
+.earnings-stats article > div { display: grid; gap: 6px; min-width: 0; }
+.earnings-stats small { color: var(--admin-muted); font-size: 12px; }
+.earnings-stats strong { overflow-wrap: anywhere; font: 700 clamp(17px, 2vw, 24px)/1.15 Manrope, sans-serif; font-variant-numeric: tabular-nums; }
+.earnings-chart { min-width: 0; padding: 16px 20px 14px; border: 1px solid var(--admin-line); border-radius: var(--admin-radius); background: radial-gradient(ellipse at 18% 0%, #1b3024 0, transparent 48%), var(--admin-surface); }
+.earnings-chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.earnings-chart-heading h3 { margin: 0; font-size: 15px; }
+.earnings-chart-period { padding: 6px 9px; border: 1px solid #34473b; border-radius: 999px; color: #a9c2b1; font: 10px 'DM Mono', monospace; letter-spacing: .08em; }
+.earnings-legend { display: flex; flex-wrap: wrap; gap: 18px; margin: 12px 0 4px; color: #c4d2c9; font-size: 11px; }
+.earnings-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.earnings-legend i { display: block; width: 18px; border-top: 2px solid #72e7a0; }
+.earnings-legend .earnings-legend-reservations { border-color: #b7a0ff; border-top-style: dashed; }
+.earnings-chart-canvas { width: 100%; height: clamp(220px, 27vw, 320px); margin-top: 4px; }
+.earnings-tooltip { display: grid; gap: 6px; min-width: 150px; padding: 12px 14px; border: 1px solid #3a5143; border-radius: 10px; background: #101914f2; box-shadow: 0 14px 36px #0006; color: var(--admin-text); }
+.earnings-tooltip > span, .earnings-tooltip small { color: var(--admin-muted); font-size: 11px; }
+.earnings-tooltip strong { color: #83eda9; font-size: 14px; font-variant-numeric: tabular-nums; }
+.earnings-chart-footnote { margin: 4px 0 0; color: #94a99b; font-size: 10px; }
+.earnings-report-message { margin: 0; padding: 44px 12px; color: var(--admin-muted); font-size: 13px; text-align: center; }
+.earnings-report-note { margin: -4px 0 0; color: var(--admin-muted); font-size: 11px; line-height: 1.5; }
+.earnings-report-error { padding: 16px; border: 1px solid #714038; border-radius: 7px; background: #2b1a18; color: #f0b8af; font-size: 13px; }
+@media (max-width: 760px) {
+  .earnings-report-heading { align-items: stretch; flex-direction: column; }
+  .earnings-report-actions { align-items: flex-end; justify-content: space-between; }
+  .earnings-range { max-width: 240px; }
+  .earnings-range .listing-spec-dropdown-trigger { min-height: 48px; }
+  .earnings-export { min-width: 170px; }
+  .earnings-export .listing-spec-dropdown-trigger { min-height: 48px; }
+  .earnings-stats { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .earnings-stats article { padding: 14px; }
+  .earnings-chart { padding: 14px 12px 12px; }
+  .earnings-chart-canvas { height: 220px; }
+}

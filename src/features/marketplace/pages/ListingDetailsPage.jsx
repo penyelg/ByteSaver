@@ -13,7 +13,7 @@ export default function ListingDetailsPage({ listing, onBack, onAddToCart }) {
   const [imageFailed, setImageFailed] = React.useState(false)
   const specs = listing.specs && typeof listing.specs === 'object' ? listing.specs : {}
   const imageUrl = listing.image_url || ''
-  const price = listing.price === null || listing.price === undefined ? 'PRICE ON REQUEST' : `₱${Number(listing.price).toLocaleString()}`
+  const price = listing.price === null || listing.price === undefined ? 'PRICE ON REQUEST' : `₱${Number(listing.price).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
   const title = `${listing.brand || ''} ${listing.model || ''}`.trim() || 'Untitled listing'
 
@@ -36,7 +36,7 @@ export default function ListingDetailsPage({ listing, onBack, onAddToCart }) {
   }
 
   return <main className="details-page product-details-page">
-    <MobileBrand />
+    <MobileBrand action={<button className="mobile-brand-back" type="button" onClick={onBack} aria-label="Back to marketplace" title="Back to marketplace"><ArrowLeft aria-hidden="true" /></button>} />
     <button className="back-button" type="button" onClick={onBack}><ArrowLeft aria-hidden="true" /> Back to marketplace</button>
     <section className="details-layout">
       <div className="details-media-column">
@@ -50,6 +50,7 @@ export default function ListingDetailsPage({ listing, onBack, onAddToCart }) {
         <div className="details-heading-row"><span className="details-category">{listing.category || 'Hardware'}</span><span className="details-condition-badge">{listing.condition || 'Pre-owned'}</span></div>
         <h1>{title}</h1>
         <div className="details-price-row"><strong className="details-price">{price}</strong></div>
+        {listing.price !== null && listing.price !== undefined && <p className="shop-help">This is the seller’s full listed price. The 5% reservation fee is deducted from this amount; the remaining 95% is paid directly to the seller.</p>}
         {seller && <div className="product-seller"><SellerIdentity name={seller.name} avatarUrl={seller.avatar_url} /></div>}
         <ReserveListing key={listing.id} listingId={listing.id} listing={listing} onAddToCart={handleAddToCart} cartMessage={cartMessage} />
       </div>

@@ -4,12 +4,19 @@
   --admin-green: #6aff83;
   --admin-line: #303b36;
   --admin-muted: #aabbb1;
+  --admin-text: #eaf1ed;
   --admin-background: #0e1411;
   --admin-background-glow: #1a3022;
   --admin-surface: #151d19;
   --admin-surface-raised: #1c2721;
+  --admin-control: #101813;
+  --admin-radius: 8px;
+  --admin-radius-control: 6px;
+  --admin-space-tight: 8px;
+  --admin-space-group: 16px;
+  --admin-space-section: 24px;
   min-height: 100svh;
-  color: #eaf1ed;
+  color: var(--admin-text);
   background: var(--admin-background);
   font-family: Manrope, sans-serif;
 }
@@ -27,7 +34,7 @@
   opacity: .45;
 }
 
-.admin-workspace button:focus-visible, .admin-workspace a:focus-visible, .admin-workspace select:focus-visible, .admin-workspace textarea:focus-visible {
+.admin-workspace :is(button, a, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--admin-green);
   outline-offset: 4px;
 }
@@ -39,7 +46,7 @@
   width: 34px;
   height: 34px;
   border: 1px solid #375343;
-  border-radius: 5px;
+  border-radius: var(--admin-radius);
   color: #b7e6c4;
   background: #1a3022;
   font: 12px 'DM Mono', monospace;
@@ -58,7 +65,7 @@
 
 .admin-eyebrow {
   display: block;
-  color: #6da77d;
+  color: #91c29d;
   font: 9px 'DM Mono', monospace;
   letter-spacing: .13em;
 }
@@ -70,7 +77,7 @@
   gap: 9px;
   padding: 11px 15px;
   border: 1px solid #304539;
-  border-radius: 4px;
+  border-radius: var(--admin-radius-control);
   background: #0d1a13;
   color: #bacdc0;
   font-size: 11px;
@@ -89,7 +96,7 @@
   gap: 12px;
   padding: 13px 17px;
   border: 1px solid var(--admin-green);
-  border-radius: 4px;
+  border-radius: var(--admin-radius-control);
   color: #07140a;
   background: var(--admin-green);
   font-size: 11px;
@@ -103,7 +110,7 @@
 .admin-card {
   min-width: 0;
   border: 1px solid var(--admin-line);
-  border-radius: 5px;
+  border-radius: var(--admin-radius);
   background: var(--admin-surface);
   overflow: hidden;
 }
@@ -119,8 +126,8 @@
 .admin-card h2 {
   margin: 0;
   color: #dfebe2;
-  font-size: 17px;
-  font-weight: 700;
+  font: 600 18px/1.25 'Space Grotesk', sans-serif;
+  letter-spacing: -.025em;
 }
 
 .admin-text-button {
@@ -145,6 +152,7 @@
 
 .admin-table-scroll {
   overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
 .admin-table {
@@ -201,8 +209,8 @@
 }
 
 .admin-applicant small {
-  color: #718f7b;
-  font-size: 9px;
+  color: var(--admin-muted);
+  font-size: 10px;
 }
 
 .admin-status {
@@ -240,8 +248,8 @@
   gap: 12px;
   padding: 15px 22px;
   border-top: 1px solid var(--admin-line);
-  color: #6f8c79;
-  font-size: 8px;
+  color: var(--admin-muted);
+  font-size: 10px;
 }
 
 .admin-empty {
@@ -317,15 +325,15 @@
 .admin-review {
   padding: 24px;
   border: 1px solid var(--admin-line);
-  border-radius: 5px;
+  border-radius: var(--admin-radius);
   background: #0d1913;
 }
 
 .admin-review-form textarea {
   padding: 11px 12px;
   border: 1px solid #314c39;
-  border-radius: 4px;
-  background: #0b1610;
+  border-radius: var(--admin-radius-control);
+  background: var(--admin-control);
   color: #d5e9dc;
   font: 12px Manrope, sans-serif;
 }
@@ -338,8 +346,8 @@
 .admin-workspace .review-detail h2 {
   margin: 0 0 20px;
   color: #e2efe6;
-  font-size: 22px;
-  font-weight: 500;
+  font: 600 24px/1.2 'Space Grotesk', sans-serif;
+  letter-spacing: -.035em;
 }
 
 .admin-workspace .review-detail dl {
@@ -385,6 +393,26 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.admin-workspace :is(input, select, textarea) { box-sizing: border-box; max-width: 100%; }
+.admin-workspace :is(input:not([type='checkbox']):not([type='radio']), select) { min-height: 40px; }
+.admin-workspace :is(input, select, textarea) { caret-color: var(--admin-green); }
+.admin-workspace input::placeholder { color: #aabbb1; opacity: 1; }
+.admin-workspace :is(button, input, select, textarea) { font-family: inherit; }
+.admin-workspace :is(button, a, select) { transition: color .16s ease, border-color .16s ease, background-color .16s ease; }
+.admin-workspace :is(.admin-card, .review-detail, .admin-identity-queue, .overview-inbox) { min-width: 0; }
+.admin-workspace :is(.admin-secondary-button, .admin-primary-button, .admin-review-secondary, .admin-review-submit) { min-height: 40px; border-radius: var(--admin-radius-control); }
+.admin-workspace :is(.admin-table-scroll, .admin-review, .admin-user-dialog, .admin-listing-dialog) { scrollbar-color: #53695a var(--admin-surface); scrollbar-width: thin; }
+.admin-workspace ::selection { color: #07140a; background: #91ffa3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-workspace *, .admin-workspace *::before, .admin-workspace *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
 
 @media (max-width: 650px) {

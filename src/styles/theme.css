@@ -340,6 +340,7 @@ body { background: var(--shop-bg, #060b0d); color: var(--shop-text, #e9f0ed); tr
 :root[data-theme='light'] .member-account .member-account-links .install-app-button { border-color: var(--shop-border); background: var(--shop-surface); color: var(--shop-text); }
 :root[data-theme='light'] .account-theme-setting .theme-switch-setting-copy small { color: #687181; }
 :root[data-theme='light'] .theme-switch-track { border-color: #cfc4b4; background: #e6dfd3; }
+:root[data-theme='light'] .theme-switch-setting[aria-checked='true'] .theme-switch-track { border-color: #218647; background: #218647; }
 :root[data-theme='light'] .theme-switch-knob { background: var(--shop-surface); color: #586475; }
 :root[data-theme='light'] .member-account-group--account .member-account-links > button:last-child { color: #8e3e38; }
 :root[data-theme='light'] .member-account-group--account .member-account-links > button:last-child svg { color: #a34840; }

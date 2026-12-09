@@ -24,10 +24,10 @@
 
 .admin-workspace .review-toolbar select {
   padding: 11px 12px;
-  border: 1px solid #314c39;
-  border-radius: 4px;
-  background: #0b1610;
-  color: #d5e9dc;
+  border: 1px solid #405347;
+  border-radius: var(--admin-radius-control);
+  background: var(--admin-control);
+  color: var(--admin-text);
   font: 12px Manrope, sans-serif;
 }
 
@@ -36,6 +36,8 @@
   grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
   gap: 28px;
 }
+
+.admin-workspace .admin-identity-workspace { padding: 0; border: 0; background: transparent; }
 
 .admin-workspace .review-queue {
   display: grid;
@@ -52,7 +54,7 @@
   width: 100%;
   padding: 18px;
   border: 1px solid #2b4132;
-  border-radius: 4px;
+  border-radius: var(--admin-radius-control);
   background: #102017;
   color: #d7eade;
   text-align: left;
@@ -110,6 +112,24 @@
   }
 }
 
+@media (max-width: 650px) {
+  .admin-workspace .review-toolbar select { min-height: 44px; font-size: 16px; }
+  .admin-workspace .admin-review-form textarea { font-size: 16px; }
+  .admin-identity-queue .admin-table-scroll { overflow: visible; }
+  .admin-identity-queue .admin-table,
+  .admin-identity-queue .admin-table tbody { display: block; width: 100%; }
+  .admin-identity-queue .admin-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .admin-identity-queue .admin-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 14px; border: 1px solid var(--admin-line); border-radius: var(--admin-radius-control); background: var(--admin-surface); }
+  .admin-identity-queue .admin-table tr + tr { margin-top: 8px; }
+  .admin-identity-queue .admin-table td { min-width: 0; padding: 0; border: 0; white-space: normal; }
+  .admin-identity-queue .admin-table td:first-child { grid-column: 1 / -1; }
+  .admin-identity-queue .admin-applicant { min-width: 0; }
+  .admin-identity-queue .admin-applicant > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .admin-identity-queue .admin-table td:nth-child(2) { color: var(--admin-muted); font-size: 11px; }
+  .admin-identity-queue .admin-table td:last-child { justify-self: end; }
+  .admin-identity-queue .admin-table td:last-child button { min-width: 82px; }
+}
+
 .admin-workspace .admin-identity-workspace .review-layout {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 20px;
@@ -120,7 +140,7 @@
 .admin-identity-workspace .review-detail {
   min-width: 0;
   border: 1px solid var(--admin-line);
-  border-radius: 6px;
+  border-radius: var(--admin-radius-control);
   background: var(--admin-surface);
 }
 
@@ -143,6 +163,8 @@
 .admin-identity-queue .admin-identity-selected {
   background: var(--admin-surface-raised);
 }
+
+.admin-identity-queue .admin-table tr.admin-identity-selected { background: var(--admin-surface-raised); }
 
 .admin-identity-workspace .admin-empty {
   min-height: 120px;
@@ -203,7 +225,7 @@
   gap: 10px;
   padding: 6px 13px 6px 6px;
   border: 1px solid #52715c;
-  border-radius: 6px;
+  border-radius: var(--admin-radius-control);
   background: #122019;
   color: #ecf7ef;
   font: 700 13px Manrope, sans-serif;
