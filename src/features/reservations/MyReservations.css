@@ -54,6 +54,8 @@
 .shop-confirm-actions :is(button) { min-height: 48px; margin: 0; padding: 10px; font: 700 13px/1.3 Manrope, sans-serif; }
 .shop-confirm-actions .shop-primary { background: var(--shop-green); color: var(--shop-bg); border-color: var(--shop-green); }
 .shop-confirm-actions .shop-secondary { border-color: var(--shop-border); color: var(--shop-text); }
+:root[data-theme='light'] .shop-confirm-dialog .shop-confirm-actions .shop-primary { background:var(--shop-action-bg); color:var(--shop-action-text); border-color:var(--shop-action-bg); }
+:root[data-theme='light'] .shop-confirm-dialog .shop-confirm-actions .shop-secondary { background:var(--shop-surface); color:var(--shop-text); border-color:var(--shop-border); }
 
 @media (max-width: 800px) {
   .reservations-page { padding: 16px 16px 28px; }

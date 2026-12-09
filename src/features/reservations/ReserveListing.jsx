@@ -52,7 +52,7 @@ export default function ReserveListing({ listingId, listing, onAddToCart, cartMe
         canReserve ? (
           <>
             <p className="shop-availability"><ShieldCheck aria-hidden="true" /> Available to reserve</p>
-            <p>Reserve this item for {peso.format(quote.fee)}. Pay the item price directly to the seller.</p>
+            <p>Pay a reservation bond of 5% of the item price ({peso.format(quote.fee)}). Pay the item price directly to the seller.</p>
           </>
         ) : <p>The seller needs an active, approved account and a valid phone number before buyers can reserve this item.</p>
       )}

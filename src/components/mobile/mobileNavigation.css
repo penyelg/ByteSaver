@@ -33,7 +33,17 @@
   .member-shell--tabs {
     --mobile-tab-height: calc(92px + env(safe-area-inset-bottom, 0px));
     padding-bottom: var(--mobile-tab-height);
-    background: #07100e;
+    background: var(--shop-bg, #07100e);
+  }
+
+  .member-shell--tabs::after {
+    position: fixed;
+    z-index: 9;
+    inset: auto 0 0;
+    height: var(--mobile-tab-height);
+    background: var(--shop-bg, #07100e);
+    content: '';
+    pointer-events: none;
   }
 
   .member-shell--tabs > main { min-height: calc(100svh - var(--mobile-tab-height)); }

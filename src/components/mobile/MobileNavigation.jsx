@@ -12,8 +12,8 @@ const tabs = [
   { id: 'account', label: 'Account', path: '/account', icon: UserRound },
 ];
 
-export function MobileBrand() {
-  return <div className="mobile-brand-row"><BrandLogo className="mobile-brand" alt="ByteSaver" /></div>;
+export function MobileBrand({ action }) {
+  return <div className="mobile-brand-row"><BrandLogo className="mobile-brand" alt="ByteSaver" />{action}</div>;
 }
 
 export default function MobileNavigation({ screen, userId, onBrowse, children }) {
