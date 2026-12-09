@@ -1,5 +1,5 @@
 import React from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AuthPage from '../features/auth/pages/AuthPage'
 import MarketplacePage from '../features/marketplace/pages/MarketplacePage'
@@ -20,6 +20,7 @@ import MobileNavigation from '../components/mobile/MobileNavigation'
 
 export default function App() {
   const [page, setPage] = useState('home')
+  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 801px)').matches)
   const location = useLocation()
   const navigate = useNavigate()
   const openAdmin = () => { setPage('admin'); navigate('/admin'); }
@@ -29,6 +30,13 @@ export default function App() {
   const [selectedListing, setSelectedListing] = useState(null)
   const { cartItems, loadCart, clearCart, addToCart, removeFromCart } = useCart()
   const { session, profile, profileError, completeProfile, refreshProfile } = useSession({ loadCart, clearCart })
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 801px)')
+    const updateViewport = () => setIsDesktop(media.matches)
+    media.addEventListener('change', updateViewport)
+    return () => media.removeEventListener('change', updateViewport)
+  }, [])
 
   if (session === undefined) return <div className="auth-loading">CHECKING SESSION…</div>
   if (session) {
@@ -56,6 +64,9 @@ export default function App() {
           setPage('browse')
         }}
       />
+    }
+    if (isDesktop && !profile?.is_admin) {
+      return <main className="profile-setup-shell"><section className="profile-setup-panel"><p className="section-index">BYTESAVER / MOBILE ACCESS</p><h1>Continue on the app.</h1><p className="profile-setup-intro">Marketplace access for regular accounts is available on mobile. Open ByteSaver on your phone to browse and manage your account. Desktop access is reserved for administrators.</p></section></main>
     }
     const memberView = (screen, content) => (
       <MobileNavigation screen={screen} onBrowse={openMarketplace}>{content}</MobileNavigation>

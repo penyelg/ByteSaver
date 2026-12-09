@@ -30,3 +30,7 @@ export async function getDashboardSummary() {
   if (failure) throw failure.error;
   return Object.fromEntries(statuses.map((status, index) => [status, results[index].count]));
 }
+
+export function getEarningsReport(days = 30) {
+  return supabase.rpc('admin_earnings_report', { p_days: days });
+}

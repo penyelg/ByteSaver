@@ -41,6 +41,17 @@
   font: 12px 'DM Mono', monospace;
 }
 
+.admin-profile-avatar {
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.admin-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .admin-eyebrow {
   display: block;
   color: #6da77d;
