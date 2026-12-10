@@ -51,6 +51,21 @@
 .seller-edit-form.listing-form :is(input, select, textarea) { background: var(--shop-surface); border-color: var(--shop-border); color: var(--shop-text); font-size: 16px; }
 .seller-edit-form.listing-form :is(input, select, textarea):focus { border-color: var(--shop-green); }
 .seller-edit-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; }
+:root[data-theme='light'] .shop-manage-page .sell-notice:not(.sell-notice--error) { border: 1px solid #c8dec3; border-left: 3px solid #218647; border-radius: 8px; background: #eaf3e7; color: #245d32; font: 500 12px/1.5 Manrope, sans-serif; }
+:root[data-theme='light'] .shop-manage-page .seller-heading > p,
+:root[data-theme='light'] .shop-manage-page .seller-listing-category,
+:root[data-theme='light'] .shop-manage-page .seller-listing-condition,
+:root[data-theme='light'] .shop-manage-page .seller-result-count { color: #526458; }
+:root[data-theme='light'] .shop-manage-page .seller-listing-copy h2 { color: #1b2a20; }
+:root[data-theme='light'] .shop-manage-page .seller-listing-price { color: #176f36; }
+:root[data-theme='light'] .shop-manage-page .seller-filter-bar > label { color: #405246; }
+:root[data-theme='light'] .shop-manage-page .seller-filter-icon { color: #176f36; }
+:root[data-theme='light'] .shop-manage-page .shop-moderation-status[data-status='pending'] { background: #f7e9c9; color: #69470d; }
+:root[data-theme='light'] .shop-manage-page .shop-moderation-status[data-status='approved'] { background: #dcebd7; color: #18552c; }
+:root[data-theme='light'] .shop-manage-page .shop-moderation-status[data-status='rejected'] { background: #f3ddda; color: #842e27; }
+:root[data-theme='light'] .shop-manage-page .seller-listing-footer button { border-color: #cbbda8; background: #fffaf1; color: #293b30; }
+:root[data-theme='light'] .shop-manage-page .seller-review-note { border-color: #bd842f; background: #fbf0dc; color: #624510; }
+:root[data-theme='light'] .shop-manage-page .seller-review-note strong { color: #4a330b; }
 @media (max-width: 800px) {
   .seller-topbar { margin-bottom: 18px; }
   .seller-heading { gap: 14px 12px; }

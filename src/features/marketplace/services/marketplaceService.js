@@ -94,10 +94,12 @@ function containsPattern(value) {
   return `"${pattern.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
-export function fetchMarketplacePage(client, { page, query, activeCategory, sortBy, selectedConditions, maxPrice }, signal) {
+export function fetchMarketplacePage(client, { page, query, activeCategory, sortBy, selectedConditions, maxPrice, sellerId, showMyListings = true }, signal) {
   // Preserve the RPC's approval, reservation visibility, and caller RLS checks.
   let request = client.rpc('browse_marketplace_listings', {}, { count: 'exact' })
     .select(LISTING_DISPLAY_FIELDS).lte('price', maxPrice);
+
+  if (!showMyListings && sellerId) request = request.neq('seller_id', sellerId);
     
   if (activeCategory !== 'All hardware') request = request.eq('category', activeCategory);
   // Words can match separate fields, e.g. "MSI B550".

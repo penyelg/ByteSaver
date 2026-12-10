@@ -407,6 +407,15 @@ body { background: var(--shop-bg, #060b0d); color: var(--shop-text, #e9f0ed); tr
 :root[data-theme='light'] .member-shell[data-screen='sell'] .shop-listing-review > img { background:#f1ece2; }
 :root[data-theme='light'] .member-shell[data-screen='sell'] .shop-form-actions .publish-button { border-color:var(--shop-action-bg) !important; background:var(--shop-action-bg) !important; color:var(--shop-action-text) !important; }
 :root[data-theme='light'] .member-shell[data-screen='sell'] .shop-form-actions .publish-button:hover:not(:disabled) { background:#79e58a !important; }
+:root[data-theme='light'] .member-shell[data-screen='sell'] .shop-form-actions.listing-form-wide { background:transparent !important; }
+:root[data-theme='light'] .member-shell[data-screen='sell'] .shop-form-actions .publish-button { border-color:#55ce70 !important; background:#55ce70 !important; color:#102317 !important; }
+:root[data-theme='light'] .member-shell[data-screen='sell'] .shop-form-actions .publish-button:hover:not(:disabled) { border-color:#43bd60 !important; background:#43bd60 !important; }
+:root[data-theme='light'] .member-shell[data-screen='sell'] .shop-form-actions .shop-secondary { border-color:#e6ddcf; background:#f5f0e7; color:#202b3c; }
+:root[data-theme='light'] .member-shell[data-screen='sell'] .shop-form-actions .shop-secondary:hover:not(:disabled) { border-color:#b8cbb9; background:#eef5ed; }
+:root[data-theme='light'] .member-shell[data-screen='sell'] .shop-listing-wizard .shop-photo-actions button { border-color:#c7d1c7; background:#fffdf8; color:#26372d; }
+:root[data-theme='light'] .member-shell[data-screen='sell'] .shop-listing-wizard .shop-photo-actions button:hover:not(:disabled) { border-color:#218647; background:#edf7ef; color:#176f36; }
+:root[data-theme='light'] .member-shell[data-screen='sell'] .shop-listing-wizard .shop-photo-actions button:focus-visible { outline:2px solid #218647; outline-offset:3px; }
+  :root[data-theme='light'] .member-shell[data-screen='sell'] .shop-listing-wizard .listing-form :is(input:not([type='file']), textarea):focus { border-color:#218647; outline:none; background:#fff; color:#202b3c; caret-color:#176f36; box-shadow:0 0 0 3px rgb(33 134 71 / 16%); }
 :root[data-theme='light'] .sell-page-panel .listing-form label small { color: #687181; }
 :root[data-theme='light'] .image-preview { border-color: #d8cbbb; background: #f1ece2; }
 :root[data-theme='light'] .seller-review-note { border-color: #eedcae; background: #fff7e5; color: #715722; }

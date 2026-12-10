@@ -7,7 +7,7 @@ import SellerIdentity from '../components/SellerIdentity'
 import { MobileBrand } from '../../../components/mobile/MobileNavigation'
 import '../styles/ListingDetailsPage.css';
 
-export default function ListingDetailsPage({ listing, onBack, onAddToCart }) {
+export default function ListingDetailsPage({ listing, onBack, onAddToCart, isOwnListing = false }) {
   const [cartMessage, setCartMessage] = React.useState('')
   const [seller, setSeller] = React.useState(null)
   const [imageFailed, setImageFailed] = React.useState(false)
@@ -52,7 +52,7 @@ export default function ListingDetailsPage({ listing, onBack, onAddToCart }) {
         <div className="details-price-row"><strong className="details-price">{price}</strong></div>
         {listing.price !== null && listing.price !== undefined && <p className="shop-help">This is the seller’s full listed price. The 5% reservation fee is deducted from this amount; the remaining 95% is paid directly to the seller.</p>}
         {seller && <div className="product-seller"><SellerIdentity name={seller.name} avatarUrl={seller.avatar_url} /></div>}
-        <ReserveListing key={listing.id} listingId={listing.id} listing={listing} onAddToCart={handleAddToCart} cartMessage={cartMessage} />
+        <ReserveListing key={listing.id} listingId={listing.id} listing={listing} isOwnListing={isOwnListing} onAddToCart={handleAddToCart} cartMessage={cartMessage} />
       </div>
       <div className="product-information">
         <section className="details-section product-description"><h2>Description</h2><p>{listing.description || 'No description provided.'}</p></section>

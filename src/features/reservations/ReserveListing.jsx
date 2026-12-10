@@ -4,7 +4,7 @@ import { sellerPayout } from './pricing';
 import { CreditCard, Clock3, ShieldCheck, ShoppingBag } from 'lucide-react';
 import ShopDialog from '../../components/mobile/ShopDialog';
 
-export default function ReserveListing({ listingId, listing, onAddToCart, cartMessage }) {
+export default function ReserveListing({ listingId, listing, onAddToCart, cartMessage, isOwnListing = false }) {
   const [quote, setQuote] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -91,10 +91,10 @@ export default function ReserveListing({ listingId, listing, onAddToCart, cartMe
       <div className="shop-product-actions">
         {cartMessage && <p role="status" className="details-cart-message">{cartMessage}</p>}
         <div>
-          <button className="shop-secondary" type="button" disabled={savingCart} onClick={async () => { setSavingCart(true); try { await onAddToCart(); } finally { setSavingCart(false); } }}><ShoppingBag aria-hidden="true" />{savingCart ? 'Saving…' : 'Save to cart'}</button>
-          <button className="shop-primary reservation-resume-checkout" type="button" disabled={(!canReserve && !canResumePayment) || busy} onClick={canResumePayment ? resumePayment : () => setOpen(true)}>
-            {canResumePayment ? <CreditCard aria-hidden="true" size={18} strokeWidth={2.25} /> : canReserve ? <ShieldCheck aria-hidden="true" size={18} strokeWidth={2.25} /> : null}
-            {busy ? (canResumePayment ? 'Opening checkout…' : 'Opening…') : canResumePayment ? 'Resume payment' : quote?.status === 'sold' ? 'Sold' : quote?.status === 'reserved' || quote?.status === 'pending' ? 'Temporarily held' : 'Reserve item'}
+          <button className="shop-secondary" type="button" disabled={savingCart || isOwnListing} title={isOwnListing ? 'You cannot add your own listing to the cart' : undefined} onClick={async () => { setSavingCart(true); try { await onAddToCart(); } finally { setSavingCart(false); } }}><ShoppingBag aria-hidden="true" />{isOwnListing ? 'Your item' : savingCart ? 'Saving…' : 'Save to cart'}</button>
+          <button className="shop-primary reservation-resume-checkout" type="button" disabled={isOwnListing || (!canReserve && !canResumePayment) || busy} onClick={canResumePayment ? resumePayment : () => setOpen(true)}>
+            {isOwnListing ? null : canResumePayment ? <CreditCard aria-hidden="true" size={18} strokeWidth={2.25} /> : canReserve ? <ShieldCheck aria-hidden="true" size={18} strokeWidth={2.25} /> : null}
+            {isOwnListing ? 'Your item' : busy ? (canResumePayment ? 'Opening checkout…' : 'Opening…') : canResumePayment ? 'Resume payment' : quote?.status === 'sold' ? 'Sold' : quote?.status === 'reserved' || quote?.status === 'pending' ? 'Temporarily held' : 'Reserve item'}
           </button>
         </div>
       </div>
