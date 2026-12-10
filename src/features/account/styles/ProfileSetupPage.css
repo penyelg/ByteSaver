@@ -3,6 +3,8 @@
 .profile-setup-page .verification-notice {
   margin: 0 0 14px;
 }
+.profile-setup-page .verification-notice a { color: #8bf39a; text-decoration: underline; text-underline-offset: 3px; }
+.profile-setup-page .verification-policy-link { display: inline; padding: 0; border: 0; background: transparent; color: #8bf39a; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 .profile-setup-page .verification-help {
   margin: 0 0 12px;

@@ -243,6 +243,7 @@ body { background: var(--shop-bg, #060b0d); color: var(--shop-text, #e9f0ed); tr
   --admin-green: #19783d;
   --admin-line: #d7e2d9;
   --admin-muted: #5d6d61;
+  --admin-text: #1b2a20;
   --admin-background: #f3f7f3;
   --admin-background-glow: #e5f2e7;
   --admin-surface: #ffffff;
@@ -401,7 +402,7 @@ body { background: var(--shop-bg, #060b0d); color: var(--shop-text, #e9f0ed); tr
 :root[data-theme='light'] .member-shell[data-screen='sell'] .shop-photo-upload > strong { color:#202b3c; }
 :root[data-theme='light'] .member-shell[data-screen='sell'] .shop-photo-upload input[type='file'] { border-color:#e2d7c7; background:#fffdf8; color:#344155; }
 :root[data-theme='light'] .member-shell[data-screen='sell'] .shop-photo-upload input[type='file']::file-selector-button { border-color:transparent; background:#e5f2e7; color:#216c38; }
-:root[data-theme='light'] .member-shell[data-screen='sell'] .shop-listing-wizard .image-preview { border-color:#d8cbbb; background:#f1ece2; }
+:root[data-theme='light'] .member-shell[data-screen='sell'] .shop-listing-wizard .image-preview { border-color:transparent; background:transparent; }
 :root[data-theme='light'] .member-shell[data-screen='sell'] .shop-listing-review { border-color:var(--shop-border); background:var(--shop-surface); }
 :root[data-theme='light'] .member-shell[data-screen='sell'] .shop-listing-review > img { background:#f1ece2; }
 :root[data-theme='light'] .member-shell[data-screen='sell'] .shop-form-actions .publish-button { border-color:var(--shop-action-bg) !important; background:var(--shop-action-bg) !important; color:var(--shop-action-text) !important; }
@@ -423,6 +424,10 @@ body { background: var(--shop-bg, #060b0d); color: var(--shop-text, #e9f0ed); tr
 :root[data-theme='light'] .details-page .back-button:hover { color: #0f5d2b; }
 :root[data-theme='light'] .shop-reserve-product img,
 :root[data-theme='light'] .shop-cart .cart-item-image { background: #eef3ef; }
+:root[data-theme='light'] .shop-cart .cart-remove { border-color:#e7b7b1; background:#fff7f5; color:#8f251b; }
+:root[data-theme='light'] .shop-cart .cart-remove svg { color:inherit; }
+:root[data-theme='light'] .shop-cart .cart-remove:hover { border-color:#d98d84; background:#ffebe7; color:#761c15; }
+:root[data-theme='light'] .shop-cart .cart-feedback--error { border-color:#efc4bd; background:#fff0ed; color:#a83225; }
 
 /* Listing management uses warm surfaces with the same status and text hierarchy. */
 :root[data-theme='light'] .shop-manage-page .seller-listing { border-color: #e2d7c7; background: #fffaf1; }

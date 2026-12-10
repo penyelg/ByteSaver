@@ -418,6 +418,9 @@
 .product-details-page .reserve-panel { margin: 16px 0 0; padding: 18px; border: 1px solid var(--shop-border, #35483b); border-radius: 12px; background: var(--shop-surface, #1b2720); }
 .product-details-page .reserve-panel h2 { margin: 0 0 10px; color: var(--shop-text, #f5f7f5); font: 700 16px Manrope, sans-serif; letter-spacing: 0; text-transform: none; }
 .product-details-page .reserve-panel > p { margin: 8px 0 0; color: var(--shop-muted, #a7b5ac); font: 400 14px/1.6 Manrope, sans-serif; }
+.product-details-page .shop-pending-checkout { margin-top: 10px; padding: 12px; border: 1px solid var(--shop-border, #35483b); border-radius: 9px; background: var(--shop-bg, #101713); }
+.product-details-page .shop-pending-checkout p { margin: 0 0 10px; color: var(--shop-muted, #a7b5ac); font: 400 13px/1.6 Manrope, sans-serif; }
+.product-details-page .shop-pending-checkout .reservation-resume-checkout { width: 100%; }
 .product-details-page .product-information { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 5vw, 64px); margin-top: 4px; }
 .product-details-page .product-information .details-section { min-width: 0; margin: 0; padding: 22px 0 0; border-color: var(--shop-border, #35483b); }
 .product-details-page .product-information .details-section h2 { margin-bottom: 12px; color: var(--shop-text, #f5f7f5); font: 700 18px Manrope, sans-serif; letter-spacing: 0; text-transform: none; }

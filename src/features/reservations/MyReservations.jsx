@@ -116,7 +116,7 @@ export default function MyReservations({ onBack }) {
             <div><dt>Remaining amount to seller (95%)</dt><dd>{peso.format(sellerPayout(record.item_price))}</dd></div>
             <div><dt>Full listed price (100%)</dt><dd>{peso.format(record.item_price)}</dd></div>
           </dl>
-          {record.checkout_url && <p><a href={record.checkout_url}>Resume checkout</a></p>}
+          {record.checkout_url && <a className="reservation-resume-checkout" href={record.checkout_url}>Resume checkout <span aria-hidden="true">→</span></a>}
           {!record.is_seller && ['reserved', 'sold'].includes(record.status) && (
             <Link className="reservation-payment-link" to={`/reservations/payment?reservation=${record.id}`}>Payment details</Link>
           )}

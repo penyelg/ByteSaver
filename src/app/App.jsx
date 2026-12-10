@@ -24,6 +24,7 @@ import { fetchCachedMarketplaceListing } from '../features/marketplace/services/
 import SessionLoading from '../components/SessionLoading'
 import FirstLaunchSplash from '../components/FirstLaunchSplash'
 import LoadingIndicator from '../components/LoadingIndicator'
+import LegalPage from '../features/legal/pages/LegalPage'
 
 const FIRST_LAUNCH_SPLASH_KEY = 'bytesaver:first-mobile-launch-splash-shown'
 
@@ -46,6 +47,7 @@ export default function App() {
   const openMarketplace = () => { setPage('browse'); navigate('/') }
   const openSell = () => navigate('/listings/new')
   const listingId = location.pathname.match(/^\/listing\/([0-9a-f-]+)$/i)?.[1] || null
+  const isLegalPage = ['/privacy', '/terms', '/cookies'].includes(location.pathname)
   const [selectedListing, setSelectedListing] = React.useState(null)
   const [listingLoading, setListingLoading] = React.useState(false)
   const [listingError, setListingError] = React.useState('')
@@ -81,6 +83,7 @@ export default function App() {
     state: { from: location.pathname + location.search },
   })
 
+  if (isLegalPage) return <LegalPage policyKey={location.pathname.slice(1)} onClose={() => navigate(location.state?.from || '/')} />
   if (showFirstLaunchSplash) return <FirstLaunchSplash onComplete={completeFirstLaunchSplash} />
   if (session === undefined) return <SessionLoading />
   if (session) {

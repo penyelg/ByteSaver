@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Check } from "lucide-react";
 import ListingSpecDropdown from "../../listings/components/ListingSpecDropdown";
 import { MobileBrand } from "../../../components/mobile/MobileNavigation";
@@ -44,6 +45,7 @@ export default function ProfileSetupPage({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(loadError || "");
   const [acknowledged, setAcknowledged] = useState(false);
+  const location = useLocation()
 
   // Move focus to the new step heading for keyboard and screen-reader users.
   useEffect(() => {
@@ -398,7 +400,7 @@ export default function ProfileSetupPage({
                 )}
                 <div className="verification-notice">
                   Only you and authorized administrators can view this photo.
-                  It won’t appear on your profile or listings.
+                  It won’t appear on your profile or listings. Read our <Link className="verification-policy-link" to="/privacy" state={{ from: `${location.pathname}${location.search}` }}>Privacy Policy</Link> for details about how the ID is used, retained, and how to contact us.
                 </div>
                 <label className="verification-consent">
                   <input

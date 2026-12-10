@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, ShieldCheck, Users, Package, BarChart3, LogOut, RefreshCw, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import BrandLogo from '../../../components/theme/BrandLogo';
 import AdminProfileAvatar from '../components/AdminProfileAvatar';
+import collapsedBrandMark from '../../../assets/bytesaver-admin-mark.png';
 import { supabase } from '../../../lib/supabase';
 import { getDashboardSummary, getPendingRequests } from '../services/adminService';
 import AdminOverview from '../components/AdminOverview';
@@ -77,13 +78,13 @@ export default function AdminDashboardPage({ session }) {
     {menuOpen && <button type="button" className="admin-sidebar-scrim" tabIndex={-1} aria-label="Close navigation" onClick={closeMobileMenu} />}
     <aside id="admin-sidebar" className={`admin-sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Administrator workspace">
       <button type="button" className="admin-sidebar-toggle admin-mobile-close" ref={mobileCloseButton} aria-label="Close navigation" onClick={closeMobileMenu}><X size={20} aria-hidden="true" /></button>
-      <a className="admin-brand" href="/admin" onClick={(event) => { event.preventDefault(); goOverview(); }}><BrandLogo alt="ByteSaver" /><span>ADMIN WORKSPACE</span></a>
+      <a className="admin-brand" href="/admin" aria-label="ByteSaver admin overview" onClick={(event) => { event.preventDefault(); goOverview(); }}><BrandLogo alt="ByteSaver" /><img className="admin-brand-icon" src={collapsedBrandMark} alt="" /><span>ADMIN WORKSPACE</span></a>
       <nav className="admin-navigation" aria-label="Administration navigation">
-        <a href="/admin" aria-current={isOverview ? 'page' : undefined} onClick={(event) => { event.preventDefault(); goOverview(); }}><LayoutDashboard size={18} aria-hidden="true" /><span>Overview</span></a>
-        <a href="/admin/verifications" aria-current={isReviews ? 'page' : undefined} onClick={(event) => { event.preventDefault(); openReviews(); }}><ShieldCheck size={18} aria-hidden="true" /><span>Identity verification</span>{summary?.pending_review > 0 && <b>{summary.pending_review}</b>}</a>
-        <a href="/admin/users" aria-current={isUsers ? 'page' : undefined} onClick={(event) => { event.preventDefault(); setMenuOpen(false); navigate('/admin/users'); }}><Users size={18} aria-hidden="true" /><span>Users</span></a>
-        <a href="/admin/listings" aria-current={isListings ? 'page' : undefined} onClick={(event) => { event.preventDefault(); setMenuOpen(false); navigate('/admin/listings'); }}><Package size={18} aria-hidden="true" /><span>Listings</span></a>
-        <a href="/admin/reports" aria-current={isReports ? 'page' : undefined} onClick={(event) => { event.preventDefault(); setMenuOpen(false); navigate('/admin/reports'); }}><BarChart3 size={18} aria-hidden="true" /><span>Reports</span></a>
+        <a href="/admin" title="Overview" aria-label="Overview" data-label="Overview" aria-current={isOverview ? 'page' : undefined} onClick={(event) => { event.preventDefault(); goOverview(); }}><LayoutDashboard size={18} aria-hidden="true" /><span>Overview</span></a>
+        <a href="/admin/verifications" title="Identity verification" aria-label="Identity verification" data-label="Identity verification" aria-current={isReviews ? 'page' : undefined} onClick={(event) => { event.preventDefault(); openReviews(); }}><ShieldCheck size={18} aria-hidden="true" /><span>Identity verification</span>{summary?.pending_review > 0 && <b>{summary.pending_review}</b>}</a>
+        <a href="/admin/users" title="Users" aria-label="Users" data-label="Users" aria-current={isUsers ? 'page' : undefined} onClick={(event) => { event.preventDefault(); setMenuOpen(false); navigate('/admin/users'); }}><Users size={18} aria-hidden="true" /><span>Users</span></a>
+        <a href="/admin/listings" title="Listings" aria-label="Listings" data-label="Listings" aria-current={isListings ? 'page' : undefined} onClick={(event) => { event.preventDefault(); setMenuOpen(false); navigate('/admin/listings'); }}><Package size={18} aria-hidden="true" /><span>Listings</span></a>
+        <a href="/admin/reports" title="Reports" aria-label="Reports" data-label="Reports" aria-current={isReports ? 'page' : undefined} onClick={(event) => { event.preventDefault(); setMenuOpen(false); navigate('/admin/reports'); }}><BarChart3 size={18} aria-hidden="true" /><span>Reports</span></a>
       </nav>
       <div className="admin-sidebar-bottom">
         <div className="admin-profile"><AdminProfileAvatar name={name} url={avatarUrl} /><div><strong>{name}</strong><small>Administrator</small></div><button aria-label="Sign out" title="Sign out" disabled={signingOut} onClick={() => { setError(''); setConfirmingSignOut(true); }}><LogOut size={17} aria-hidden="true" /></button></div>
@@ -91,10 +92,12 @@ export default function AdminDashboardPage({ session }) {
     </aside>
     <div className="admin-main"><header className="admin-topbar"><div>
       <button type="button" className="admin-sidebar-toggle admin-mobile-menu" ref={mobileMenuButton} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-controls="admin-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><Menu size={20} aria-hidden="true" /></button>
-      <span>Administration</span><span className="admin-breadcrumb-slash">/</span><strong>{isOverview ? 'Overview' : pageTitle}</strong></div><div className="admin-topbar-actions"><span className="admin-topbar-date">{new Date().toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}</span><button type="button" className="admin-sidebar-toggle admin-desktop-menu" aria-label={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'} title={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'} aria-controls="admin-sidebar" aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}>
-        {sidebarCollapsed ? <PanelLeftOpen size={16} aria-hidden="true" /> : <PanelLeftClose size={16} aria-hidden="true" />}<span>{sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}</span>
-      </button></div></header>
-      <main className={`admin-content${isUsers ? ' admin-content-users' : ''}`}><div className="admin-page-heading"><div><h1>{pageTitle}</h1><p>{isReviews ? 'Review pending identity submissions.' : isUsers ? 'Review member accounts and manage marketplace access.' : isListings ? 'Approve, reject, or hide hardware listings.' : isReports ? 'Track confirmed reservation fee earnings over time.' : 'Review pending identity checks and hardware listings.'}</p></div>{isOverview && <button className="admin-secondary-button" disabled={loading} onClick={refreshSummary}><RefreshCw size={15} className={loading ? 'admin-spinning' : ''} aria-hidden="true" />Refresh</button>}</div>
+      <button type="button" className="admin-sidebar-toggle admin-desktop-menu" aria-label={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'} title={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'} aria-controls="admin-sidebar" aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}>
+        {sidebarCollapsed ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+      </button>
+      <span>Administration</span><span className="admin-breadcrumb-slash">/</span><strong>{isOverview ? 'Overview' : pageTitle}</strong></div><div className="admin-topbar-actions"><span className="admin-topbar-date">{new Date().toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+      </div></header>
+      <main className={`admin-content${isUsers ? ' admin-content-users' : ''}`}><div className="admin-page-heading"><div><h1>{pageTitle}</h1><p>{isReviews ? 'Review pending identity submissions.' : isUsers ? 'Review member accounts and manage marketplace access.' : isListings ? 'Approve, reject, or hide hardware listings.' : isReports ? 'Track confirmed reservation fees and completed transactions.' : 'Review pending identity checks and hardware listings.'}</p></div>{isOverview && <button className="admin-secondary-button" disabled={loading} onClick={refreshSummary}><RefreshCw size={15} className={loading ? 'admin-spinning' : ''} aria-hidden="true" />Refresh</button>}</div>
         {error && (isOverview || isReviews) && <div className="admin-error" role="alert">{error}<button onClick={refreshSummary}>Try again</button></div>}
         {isListings && <ListingModerationPage />}
         {isReports && <EarningsReportPage />}
