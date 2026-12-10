@@ -1,0 +1,30 @@
+.desktop-marketplace-notice { min-height: 100vh; padding: 0 clamp(24px, 6vw, 88px); background: var(--shop-bg, #060b0d); color: var(--shop-text, #e9f0ed); }
+.desktop-marketplace-header { display: flex; align-items: center; justify-content: space-between; width: min(100%, 1280px); min-height: 92px; margin: 0 auto; border-bottom: 1px solid var(--shop-border, #26372d); }
+.desktop-marketplace-header > .brand-logo { width: 154px; }
+.desktop-marketplace-header > span { display: inline-flex; align-items: center; gap: 9px; color: var(--shop-muted, #a2b1a7); font: 600 11px Manrope, sans-serif; }
+.desktop-marketplace-header > span i { width: 7px; height: 7px; border-radius: 50%; background: var(--shop-green, #71e681); }
+.desktop-marketplace-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(270px, .55fr); align-items: center; gap: clamp(48px, 9vw, 140px); width: min(100%, 1100px); min-height: min(690px, calc(100vh - 92px)); margin: 0 auto; padding: 56px 0 88px; }
+.desktop-marketplace-message { max-width: 700px; }
+.desktop-marketplace-eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 24px; color: var(--shop-green, #71e681); font: 700 10px Manrope, sans-serif; letter-spacing: .14em; }
+.desktop-marketplace-message h1 { max-width: 690px; margin: 0; font: 700 clamp(48px, 7vw, 82px)/.99 'Space Grotesk', Manrope, sans-serif; letter-spacing: -.065em; }
+.desktop-marketplace-message h1 em { color: var(--shop-green, #71e681); font-style: normal; }
+.desktop-marketplace-copy { max-width: 450px; margin: 25px 0 0; color: var(--shop-muted, #a2b1a7); font-size: 15px; line-height: 1.75; }
+.desktop-marketplace-guide { display: grid; justify-items: start; align-content: center; gap: 14px; min-height: 250px; padding: 8px 0 8px 28px; border-left: 2px solid var(--shop-green, #71e681); }
+.desktop-marketplace-apology { display: flex; align-items: center; gap: 12px; }
+.desktop-marketplace-avatar { display: grid; place-items: center; width: 46px; height: 46px; flex: 0 0 46px; border: 1px solid rgb(113 230 129 / 35%); border-radius: 50%; background: rgb(113 230 129 / 10%); color: var(--shop-green, #71e681); }
+.desktop-marketplace-apology > div { display: grid; gap: 4px; }
+.desktop-marketplace-apology strong { color: var(--shop-text, #e9f0ed); font: 700 14px Manrope, sans-serif; }
+.desktop-marketplace-apology span:not(.desktop-marketplace-avatar) { color: var(--shop-muted, #a2b1a7); font: 500 11px Manrope, sans-serif; }
+.desktop-marketplace-guide > p:not(.desktop-marketplace-error) { max-width: 300px; margin: 0 0 8px; color: var(--shop-muted, #a2b1a7); font-size: 13px; line-height: 1.7; }
+.desktop-marketplace-guide button { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 0 12px; border: 1px solid rgb(223 104 92 / 35%); border-radius: 8px; background: rgb(223 104 92 / 8%); color: #e8897e; font: 650 12px Manrope, sans-serif; cursor: pointer; }
+.desktop-marketplace-guide button:hover { border-color: #d96e62; background: rgb(223 104 92 / 14%); color: #f2a198; }
+.desktop-marketplace-guide button:focus-visible { outline: 2px solid #d96e62; outline-offset: 3px; }
+.desktop-marketplace-error { margin: 2px 0 0; color: #e99b8d; font-size: 12px; }
+@media (max-width: 800px) {
+  .desktop-marketplace-notice { padding: 0 22px; }
+  .desktop-marketplace-header { min-height: 72px; }
+  .desktop-marketplace-header > a { width: 132px; }
+  .desktop-marketplace-layout { grid-template-columns: 1fr; gap: 48px; min-height: calc(100vh - 72px); padding: 15vh 0 60px; }
+  .desktop-marketplace-message h1 { font-size: clamp(48px, 13vw, 68px); }
+  .desktop-marketplace-guide { min-height: auto; padding-left: 20px; }
+}

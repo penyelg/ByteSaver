@@ -25,6 +25,7 @@ import SessionLoading from '../components/SessionLoading'
 import FirstLaunchSplash from '../components/FirstLaunchSplash'
 import LoadingIndicator from '../components/LoadingIndicator'
 import LegalPage from '../features/legal/pages/LegalPage'
+import DesktopMarketplaceNotice from './DesktopMarketplaceNotice'
 
 const FIRST_LAUNCH_SPLASH_KEY = 'bytesaver:first-mobile-launch-splash-shown'
 
@@ -36,6 +37,7 @@ function shouldShowFirstLaunchSplash() {
 
 export default function App() {
   const [showFirstLaunchSplash, setShowFirstLaunchSplash] = useState(shouldShowFirstLaunchSplash)
+  const [isMobileViewport, setIsMobileViewport] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 800px)').matches)
   const completeFirstLaunchSplash = React.useCallback(() => {
     try { window.sessionStorage.setItem(FIRST_LAUNCH_SPLASH_KEY, 'true') } catch {}
     setShowFirstLaunchSplash(false)
@@ -55,7 +57,15 @@ export default function App() {
   const { session, profile, profileError, completeProfile, refreshProfile } = useSession({ loadCart, clearCart })
 
   React.useEffect(() => {
-    if (!listingId || !supabase) {
+    const mobileViewport = window.matchMedia('(max-width: 800px)')
+    const updateViewport = () => setIsMobileViewport(mobileViewport.matches)
+    updateViewport()
+    mobileViewport.addEventListener('change', updateViewport)
+    return () => mobileViewport.removeEventListener('change', updateViewport)
+  }, [])
+
+  React.useEffect(() => {
+    if (!listingId || !supabase || !isMobileViewport) {
       setSelectedListing(null)
       setListingLoading(false)
       return
@@ -77,7 +87,7 @@ export default function App() {
       })
       .finally(() => { if (active) setListingLoading(false) })
     return () => { active = false; controller.abort() }
-  }, [listingId])
+  }, [listingId, isMobileViewport])
 
   const openListing = (listing) => navigate(`/listing/${listing.id}`, {
     state: { from: location.pathname + location.search },
@@ -114,6 +124,10 @@ export default function App() {
           setPage('browse')
         }}
       />
+    }
+    const isMarketplaceRoute = location.pathname === '/' || Boolean(listingId)
+    if (!isMobileViewport && isMarketplaceRoute) {
+      return <DesktopMarketplaceNotice onSignOut={() => supabase.auth.signOut()} />
     }
     const memberView = (screen, content) => (
       <MobileNavigation screen={screen} userId={session?.user?.id} onBrowse={openMarketplace}>{content}</MobileNavigation>
