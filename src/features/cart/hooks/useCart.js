@@ -10,6 +10,7 @@ export default function useCart() {
   }, []);
 
   const addToCart = async (userId, listing) => {
+    if (listing?.seller_id === userId) return { error: 'You can’t add your own listing to the cart.' };
     if (cartItems.some((item) => item.listing_id === listing.id)) return { alreadyInCart: true };
     const { data, error } = await insertCartItem(userId, listing.id);
     if (error) return { error: error.message };

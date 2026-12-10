@@ -14,6 +14,15 @@ import '../styles/MarketplacePage.css';
 
 export { fallbackCategories } from '../utils/listingUtils';
 
+function savedShowMyListings(userId) {
+  if (!userId) return true;
+  try {
+    return window.localStorage.getItem(`bytesaver:show-my-listings:${userId}`) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
 function animateItemToCart(sourceButton) {
   const target = document.querySelector('.header-bag-button');
   const imageFrame = sourceButton?.closest('.listing-card')?.querySelector('.listing-image');
@@ -72,13 +81,14 @@ export default function MarketplacePage({ session, profile, cartItems = [], onRe
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All hardware");
   const [sortBy, setSortBy] = useState("featured");
+  const [showMyListings, setShowMyListings] = useState(() => savedShowMyListings(session?.user?.id));
   const [selectedConditions, setSelectedConditions] = useState([]);
   const [maxPrice, setMaxPrice] = useState(150000);
   const [cartOpen, setCartOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
   const loadMoreRef = useRef(null);
-  const { listings, categories, total, loading, loadingMore, error, reload } = useMarketplace({ page, query, activeCategory, sortBy, selectedConditions, maxPrice });
+  const { listings, categories, total, loading, loadingMore, error, reload } = useMarketplace({ page, query, activeCategory, sortBy, selectedConditions, maxPrice, sellerId: session?.user?.id, showMyListings });
   const hasMore = listings.length < total;
   const supportsObserver = typeof window !== 'undefined' && 'IntersectionObserver' in window;
   useEffect(() => {
@@ -98,6 +108,17 @@ export default function MarketplacePage({ session, profile, cartItems = [], onRe
     const result = await onAddToCart?.(listing);
     if (result?.added) animateItemToCart(sourceButton);
     return result;
+  };
+
+  const toggleShowMyListings = () => {
+    const nextValue = !showMyListings;
+    setShowMyListings(nextValue);
+    try {
+      window.localStorage.setItem(`bytesaver:show-my-listings:${session?.user?.id}`, String(nextValue));
+    } catch {
+      // Keep the control working for this visit if browser storage is unavailable.
+    }
+    setPage(1);
   };
 
   const categoryNames = useMemo(() => {
@@ -155,7 +176,13 @@ export default function MarketplacePage({ session, profile, cartItems = [], onRe
 
         <section className="marketplace-content">
           {!query && activeCategory === 'All hardware' && <MarketplaceIntro onSell={onSell} imageListings={listings} onViewListing={onViewListing} />}
-          <h2 className="mobile-browse-title">{query || activeCategory !== 'All hardware' ? 'Search results' : 'Recent listings'}</h2>
+          <div className="browse-listings-heading">
+            <h2>{query || activeCategory !== 'All hardware' ? 'Search results' : 'Recent listings'}</h2>
+            <label className="show-own-listings-toggle">
+              <input type="checkbox" checked={showMyListings} onChange={toggleShowMyListings} />
+              <span>Show my listings</span>
+            </label>
+          </div>
           <div className="browse-toolbar" id="recent-deals">
             <div className="active-deals">
               <span>LISTINGS:</span>
@@ -180,7 +207,9 @@ export default function MarketplacePage({ session, profile, cartItems = [], onRe
             </label>
           </div>
 
-          <p className="browse-result-summary" role="status">{loading && listings.length === 0 ? '' : error && listings.length === 0 ? '' : listings.length > 0 ? `Showing ${listings.length} of ${total} listings` : '0 listings'}</p>
+          <div className="browse-summary-row">
+            <p className="browse-result-summary" role="status">{loading && listings.length === 0 ? '' : error && listings.length === 0 ? '' : listings.length > 0 ? `Showing ${listings.length} of ${total} listings` : '0 listings'}</p>
+          </div>
           <div aria-busy={loading}>
           {loading && listings.length === 0 && (
             <div className="marketplace-state marketplace-state--loading" role="status" aria-live="polite">
@@ -209,6 +238,7 @@ export default function MarketplacePage({ session, profile, cartItems = [], onRe
                   onView={() => onViewListing(listing)}
                   onAddToCart={addListingToCart}
                   isInCart={cartItems.some((item) => item.listing_id === listing.id)}
+                  isOwnListing={listing.seller_id === session?.user?.id}
                 />
               ))}
             </div>

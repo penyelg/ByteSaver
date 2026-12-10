@@ -4,7 +4,7 @@ import { firstValue } from '../utils/listingUtils';
 import '../styles/marketplace.css';
 import '../styles/ListingCard.css';
 
-export default function ListingCard({ listing, onView, onAddToCart, isInCart = false }) {
+export default function ListingCard({ listing, onView, onAddToCart, isInCart = false, isOwnListing = false }) {
   const brand = firstValue(listing, ["brand"], "");
   const model = firstValue(listing, ["model"], "");
   const title = firstValue(
@@ -82,15 +82,15 @@ export default function ListingCard({ listing, onView, onAddToCart, isInCart = f
           </b>
           <div className="listing-actions">
             <button
-              className="listing-add-button"
+              className={`listing-add-button${isOwnListing ? ' is-own-listing' : ''}`}
               type="button"
               onClick={handleAddToCart}
-              disabled={addingToCart || isInCart}
-              aria-label={isInCart ? `${title} is already in your cart` : `Add ${title} to cart`}
-              title={isInCart ? 'Already in your cart' : 'Add to cart'}
+              disabled={addingToCart || isInCart || isOwnListing}
+              aria-label={isOwnListing ? `${title} is your listing` : isInCart ? `${title} is already in your cart` : `Add ${title} to cart`}
+              title={isOwnListing ? 'You cannot add your own listing' : isInCart ? 'Already in your cart' : 'Add to cart'}
             >
               <ShoppingCart aria-hidden="true" size={13} />
-              <span>{isInCart ? 'IN CART' : addingToCart ? 'ADDING' : <><span className="listing-add-long">ADD TO CART</span><span className="listing-add-short">ADD</span></>}</span>
+              <span>{isOwnListing ? 'YOUR ITEM' : isInCart ? 'IN CART' : addingToCart ? 'ADDING' : <><span className="listing-add-long">ADD TO CART</span><span className="listing-add-short">ADD</span></>}</span>
             </button>
             <button className="listing-view-button" type="button" onClick={onView} aria-label={`View ${title}`}>
               <span className="listing-view-long">VIEW ITEM ↗</span>

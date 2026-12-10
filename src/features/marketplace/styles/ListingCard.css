@@ -159,6 +159,7 @@
   cursor: default;
   opacity: .66;
 }
+.listing-actions .listing-add-button.is-own-listing { border-color: #587064; background: #24332b !important; color: #bdc9c1 !important; }
 
 .listing-actions button:focus-visible {
   outline: 2px solid #e9f0ed;

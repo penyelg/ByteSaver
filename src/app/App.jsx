@@ -145,7 +145,7 @@ export default function App() {
       if (listingLoading) return memberView('details', <main className="details-page" aria-busy="true"><div className="details-listing-loading" role="status" aria-live="polite"><LoadingIndicator /><span>Loading listing…</span></div></main>)
       if (!selectedListing) return memberView('details', <main className="details-page"><p role="alert">{listingError || 'This listing is unavailable.'}</p><button className="back-button" type="button" onClick={openMarketplace}>Back to marketplace</button></main>)
       const goBack = () => location.state?.from ? navigate(-1) : openMarketplace()
-      return memberView('details', <ListingDetailsPage listing={selectedListing} onBack={goBack} onAddToCart={(listing) => addToCart(session.user.id, listing)} />)
+      return memberView('details', <ListingDetailsPage listing={selectedListing} isOwnListing={selectedListing.seller_id === session.user.id} onBack={goBack} onAddToCart={(listing) => addToCart(session.user.id, listing)} />)
     }
     return memberView('browse', <MarketplacePage session={session} profile={profile} onReviewIdentities={profile.is_admin ? openAdmin : undefined} cartItems={cartItems} onRemoveFromCart={(item) => removeFromCart(session.user.id, item)} onAddToCart={(listing) => addToCart(session.user.id, listing)} onSell={openSell} onViewListing={openListing} />)
   }

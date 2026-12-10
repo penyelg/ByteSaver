@@ -259,7 +259,7 @@ export default function SellListingPage({ session, onBack }) {
   };
 
   return (
-    <main className="sell-page">
+    <main className={`sell-page${step === 2 ? ' sell-page--review' : ''}`}>
       <MobileBrand />
       <button className="back-button" type="button" onClick={onBack}>
         <ArrowLeft aria-hidden="true" /> BACK TO MARKETPLACE

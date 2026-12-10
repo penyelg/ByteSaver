@@ -2,7 +2,9 @@
 
 .mobile-marketplace-top-shell { display: contents; }
 .mobile-marketplace-top-shell > .category-rail { display:none; }
-.mobile-browse-tools, .mobile-browse-title { display: none; }
+.mobile-browse-tools { display: none; }
+.browse-listings-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0 10px; }
+.browse-listings-heading h2 { margin: 0; color: var(--shop-text, #e9f0ed); font: 650 20px/1.2 Manrope, sans-serif; }
 
 .browse-result-summary { margin: 12px 0; color: var(--shop-muted, #a7b5ac); font: 400 12px/1.6 Manrope, sans-serif; }
 .browse-toolbar { scroll-margin-top: 100px; }
@@ -148,6 +150,12 @@
   font: 500 11px 'DM Mono', monospace;
 }
 
+.browse-summary-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 38px; margin: 8px 0; }
+.browse-summary-row .browse-result-summary { margin: 0; }
+.show-own-listings-toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--shop-muted, #a7b5ac); font: 500 11px Manrope, sans-serif; white-space: nowrap; cursor: pointer; }
+.show-own-listings-toggle input { width: 15px; height: 15px; margin: 0; accent-color: var(--shop-green, #71e681); cursor: pointer; }
+.show-own-listings-toggle:focus-within { color: var(--shop-text, #e9f0ed); }
+
 .search-box {
   display: flex;
   align-items: center;
@@ -260,6 +268,7 @@
     flex: 0 1 220px;
     width: min(220px, 62vw);
   }
+  .browse-summary-row { min-height: 0; margin: 1px 0 4px; }
 }
 
 @media (min-width: 801px) {
@@ -298,10 +307,12 @@
   .mobile-marketplace-top-shell > .category-rail { margin-top: 16px; }
   .marketplace-body > .category-rail { display:none; }
   .marketplace-content { padding: 0 16px 28px; }
-  .mobile-browse-title { display: block; margin: 0 0 10px; font: 700 28px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; }
-  .marketplace-content .browse-toolbar { min-height: 0; padding: 6px 0; border: 0; background: transparent; }
+  .browse-listings-heading { margin: 0 0 14px; }
+  .browse-listings-heading h2 { font: 700 28px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+  .marketplace-content .browse-toolbar { min-height: 0; padding: 0; border: 0; background: transparent; }
   .marketplace-content .active-deals { display: none; }
   .marketplace-content .sort-control .listing-spec-dropdown { flex: 0 1 220px; width: min(220px, 62vw); }
   .marketplace-content .sort-control .listing-spec-dropdown-trigger { height: 44px; }
-  .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; margin-top: 8px; }
+  .marketplace-content .browse-result-summary { line-height: 1.3; }
+  .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; margin-top: 4px; }
 }
