@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import { ArrowLeft, Check, ImagePlus, ShieldCheck } from 'lucide-react'
+import React, { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, Camera, Check, ImagePlus, Image as ImageIcon, ShieldCheck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../../lib/supabase'
 import { getProfile } from '../../account/services/profileService'
@@ -42,6 +42,8 @@ function getSpecOptions(category, spec) {
 // Renders the sell page and manages the form used to create a hardware listing.
 export default function SellListingPage({ session, onBack }) {
   const navigate = useNavigate();
+  const photoInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
   const [form, setForm] = useState({
     brand: "",
     model: "",
@@ -147,6 +149,7 @@ export default function SellListingPage({ session, onBack }) {
 
     if (name === "image") {
       const file = files?.[0] || null;
+      event.target.value = '';
       if (file && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
         event.target.value = '';
         setNotice('Choose a JPEG, PNG, or WebP photo.');
@@ -280,19 +283,24 @@ export default function SellListingPage({ session, onBack }) {
         }}>
           <fieldset className="shop-form-stage" hidden={step !== 0} disabled={step !== 0 || saving}>
           <legend className="shop-sr-only">Product photo</legend>
-          <label className="listing-form-wide shop-photo-upload">
+          <div className="listing-form-wide shop-photo-upload">
             <ImagePlus aria-hidden="true" />
             <strong>{imagePreview ? 'Change product photo' : 'Add a product photo'}</strong>
-            <input name="image" type="file" accept="image/jpeg,image/png,image/webp" onChange={updateForm} required />
+            <div className="shop-photo-actions">
+              <button type="button" className="shop-secondary" onClick={() => photoInputRef.current?.click()}><ImageIcon aria-hidden="true" size={17} />Choose file</button>
+              <button type="button" className="shop-secondary" onClick={() => cameraInputRef.current?.click()}><Camera aria-hidden="true" size={17} />Use camera</button>
+            </div>
+            <input ref={photoInputRef} className="shop-photo-file-input" name="image" type="file" accept="image/jpeg,image/png,image/webp" onChange={updateForm} aria-label="Choose a product photo" />
+            <input ref={cameraInputRef} className="shop-photo-file-input" name="image" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={updateForm} aria-label="Take a product photo with the camera" />
             <small>Use a clear, well-lit photo. We’ll crop it to 1200 × 900 px (4:3) for the marketplace.</small>
-          </label>
+          </div>
           {imagePreview && (
             <div className="image-preview listing-form-wide">
               <ListingImageCropper src={imagePreview} dimensions={imageDimensions} position={cropPosition} onPositionChange={setCropPosition} onImageLoad={setImageDimensions} />
             </div>
           )}
           {imageDimensions && Math.abs(imageDimensions.width / imageDimensions.height - LISTING_IMAGE_ASPECT_RATIO) > 0.01 && (
-            <p className="shop-photo-framing listing-form-wide">Drag the photo inside the frame to choose what appears in the 4:3 crop. Use arrow keys for small adjustments.</p>
+            <p className="shop-photo-framing listing-form-wide">Tap Adjust crop to move the photo within the frame. Tap Done cropping when finished to return to normal page scrolling.</p>
           )}
           <p className="shop-help listing-form-wide">Show the item’s condition. Add details about wear and included accessories on the next step.</p>
           </fieldset>

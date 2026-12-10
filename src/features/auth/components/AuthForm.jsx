@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 import GoogleSignInButton from './GoogleSignInButton'
@@ -54,6 +54,7 @@ export default function AuthForm({ mode }) {
   const [password, setPassword] = useState('')
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [name, setName] = useState('')
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState(null)
   const emailInput = React.useRef(null)
@@ -63,11 +64,16 @@ export default function AuthForm({ mode }) {
     setPassword('')
     setPasswordVisible(false)
     setName('')
+    setAcceptedTerms(false)
     setNotice(null)
   }, [mode])
 
   const signInWithGoogle = async () => {
     setNotice(null)
+    if (mode === 'register' && !acceptedTerms) {
+      setNotice({ type: 'error', text: 'Accept the Terms and Conditions and confirm you have read the Privacy Policy before using Google sign-in.' })
+      return
+    }
     setBusy(true)
 
     if (!supabase) {
@@ -92,6 +98,11 @@ export default function AuthForm({ mode }) {
   const submit = async (event) => {
     event.preventDefault()
     setNotice(null)
+
+    if (mode === 'register' && !acceptedTerms) {
+      setNotice({ type: 'error', text: 'Accept the Terms and Conditions and Privacy Policy before creating your account.' })
+      return
+    }
 
     const normalizedEmail = email.trim()
     if (mode === 'register' && !name.trim()) {
@@ -164,7 +175,12 @@ export default function AuthForm({ mode }) {
 
   return (
     <>
-      <GoogleSignInButton onClick={signInWithGoogle} busy={busy} />
+      {mode === 'register' && <div className="auth-legal-agreement">
+        <input id="auth-accept-terms" type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} />
+        <label htmlFor="auth-accept-terms">I agree to the ByteSaver terms and have read the privacy policy.</label>
+        <span className="auth-legal-policy-links"><Link to="/terms" state={{ from: `${location.pathname}${location.search}` }}>Terms &amp; Conditions</Link><Link to="/privacy" state={{ from: `${location.pathname}${location.search}` }}>Privacy Policy</Link></span>
+      </div>}
+      <GoogleSignInButton onClick={signInWithGoogle} busy={busy} disabled={mode === 'register' && !acceptedTerms} />
       <div className="auth-divider"><span>OR</span></div>
       <form onSubmit={submit} noValidate>
       {mode === 'register' && (
@@ -196,7 +212,7 @@ export default function AuthForm({ mode }) {
       <div className="auth-password">
         <label>PASSWORD
           <input required minLength={mode === 'register' ? 8 : undefined} type={passwordVisible ? 'text' : 'password'} value={password}
-            onChange={(event) => setPassword(event.target.value)} placeholder={mode === 'register' ? '8+ characters, upper/lowercase, number, symbol' : 'Your password'}
+            onChange={(event) => setPassword(event.target.value)} placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'}
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
         </label>
         <button type="button" aria-label={passwordVisible ? 'Hide password' : 'Show password'} onClick={() => setPasswordVisible(!passwordVisible)}>
@@ -206,7 +222,7 @@ export default function AuthForm({ mode }) {
 
       {mode === 'login' && <button className="text-button" type="button">Forgot password?</button>}
       {notice && <div className={`notice notice--${notice.type}`} role="alert">{notice.text}</div>}
-      <button className="submit-button" type="submit" disabled={busy}>{busy ? 'CONNECTING…' : mode === 'login' ? 'SIGN IN' : 'CREATE ACCOUNT'}<span>↗</span></button>
+      <button className="submit-button" type="submit" disabled={busy || (mode === 'register' && !acceptedTerms)}>{busy ? 'CONNECTING…' : mode === 'login' ? 'SIGN IN' : 'CREATE ACCOUNT'}<span aria-hidden="true">↗</span></button>
       </form>
     </>
   )

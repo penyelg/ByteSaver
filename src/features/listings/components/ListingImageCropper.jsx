@@ -1,4 +1,5 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, Crop } from 'lucide-react';
 import { LISTING_IMAGE_ASPECT_RATIO } from '../utils/normalizeListingImage';
 import './ListingImageCropper.css';
 
@@ -7,11 +8,17 @@ const clamp = (value) => Math.min(100, Math.max(0, value));
 export default function ListingImageCropper({ src, dimensions, position, onPositionChange, onImageLoad }) {
   const frameRef = useRef(null);
   const dragRef = useRef(null);
+  const [cropMode, setCropMode] = useState(false);
   const isWide = dimensions && dimensions.width / dimensions.height > LISTING_IMAGE_ASPECT_RATIO;
   const objectPosition = isWide ? `${position.x}% 50%` : `50% ${position.y}%`;
+  const canCrop = dimensions && (isWide || dimensions.width / dimensions.height < LISTING_IMAGE_ASPECT_RATIO);
+
+  useEffect(() => { setCropMode(false); }, [src]);
 
   function startDrag(event) {
-    if (!dimensions || Math.abs(dimensions.width / dimensions.height - LISTING_IMAGE_ASPECT_RATIO) < 0.01) return;
+    // On touch screens, dragging is opt-in so the image remains scrollable by default.
+    if (event.pointerType === 'touch' && !cropMode) return;
+    if (!canCrop) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = { x: event.clientX, y: event.clientY, position: { ...position } };
@@ -47,21 +54,29 @@ export default function ListingImageCropper({ src, dimensions, position, onPosit
   }
 
   return (
-    <div
-      ref={frameRef}
-      className={`listing-image-cropper${dimensions && (isWide || dimensions.width / dimensions.height < LISTING_IMAGE_ASPECT_RATIO) ? ' listing-image-cropper--draggable' : ''}`}
-      role="group"
-      aria-label="Adjust product photo crop"
-      tabIndex={0}
-      onPointerDown={startDrag}
-      onPointerMove={moveCrop}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-      onKeyDown={nudgeCrop}
-    >
-      <img src={src} alt="Preview of the 4:3 listing photo crop" onLoad={(event) => onImageLoad({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} style={{ objectPosition }} draggable="false" />
-      <span className="listing-image-cropper-grid" aria-hidden="true" />
-      {dimensions && (isWide || dimensions.width / dimensions.height < LISTING_IMAGE_ASPECT_RATIO) && <span className="listing-image-cropper-hint" aria-hidden="true">DRAG TO FRAME</span>}
+    <div className="listing-image-cropper-wrap">
+      <div
+        ref={frameRef}
+        className={`listing-image-cropper${canCrop ? ' listing-image-cropper--draggable' : ''}${cropMode ? ' listing-image-cropper--crop-mode' : ''}`}
+        role="group"
+        aria-label="Adjust product photo crop"
+        tabIndex={0}
+        onPointerDown={startDrag}
+        onPointerMove={moveCrop}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onKeyDown={nudgeCrop}
+      >
+        <img src={src} alt="Preview of the 4:3 listing photo crop" onLoad={(event) => onImageLoad({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} style={{ objectPosition }} draggable="false" />
+        <span className="listing-image-cropper-grid" aria-hidden="true" />
+        {canCrop && <span className="listing-image-cropper-hint" aria-hidden="true">{cropMode ? 'DRAG TO REFRAME' : '4:3 CROP PREVIEW'}</span>}
+      </div>
+      {canCrop && (
+        <button className="listing-image-crop-toggle" type="button" aria-pressed={cropMode} onClick={() => setCropMode((active) => !active)}>
+          {cropMode ? <Check aria-hidden="true" size={17} /> : <Crop aria-hidden="true" size={17} />}
+          {cropMode ? 'Done cropping' : 'Adjust crop'}
+        </button>
+      )}
     </div>
   );
 }

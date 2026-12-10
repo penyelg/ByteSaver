@@ -5,6 +5,7 @@ import { MobileBrand } from '../../../components/mobile/MobileNavigation';
 import InstallAppButton from '../../../components/mobile/InstallAppButton';
 import PushNotificationSettings from '../../../components/mobile/PushNotificationSettings';
 import ThemeSwitch from '../../../components/theme/ThemeSwitch';
+import LegalLinks from '../../legal/components/LegalLinks';
 import { supabase } from '../../../lib/supabase';
 import { saveDisplayName } from '../services/displayNameService';
 import { normalizeDisplayName } from '../utils/displayName';
@@ -104,6 +105,10 @@ export default function AccountPage({ session, profile, onBack, onAdmin, onProfi
               <PushNotificationSettings userId={session.user.id} />
               <InstallAppButton />
             </div>
+          </section>
+          <section className="member-account-group member-account-policy-group" aria-labelledby="account-policies-heading">
+            <h2 id="account-policies-heading">Policies</h2>
+            <LegalLinks className="member-legal-links" />
           </section>
           {onAdmin && <section className="member-account-group member-account-group--account" aria-labelledby="account-actions-heading">
             <h2 id="account-actions-heading">Account</h2>

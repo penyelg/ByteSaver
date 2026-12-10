@@ -2,7 +2,7 @@
 
 Reservations are enabled for every listing. Buyers can reserve available listings from approved, active sellers with a valid contact number. The buyer sees the fee, hold duration, and item price before selecting **Reserve Item**. ByteSaver holds one listing for up to 20 minutes during checkout. Xendit confirms the fee through a webhook, which starts the paid hold. Under **My Reservations**, the buyer can call or text the seller. The seller receives the item price directly and selects **Mark Sold** after handover. An expired hold makes the listing available for another reservation.
 
-The capstone defaults are a ₱100 test fee and a 24-hour paid hold. The fee is separate from the item price. The integration accepts Xendit development keys and uses virtual funds. Confirm the production fee, hold duration, and cancellation and refund rules before accepting real money. A late payment that cannot activate its hold is recorded for review.
+The current implementation computes the reservation fee as 5% of the listed price and defaults to a 24-hour paid hold. The fee is deducted from the listed price; the seller receives the remaining 95% directly. The integration accepts Xendit development keys and uses virtual funds. Confirm the production fee, hold duration, and cancellation and refund rules before accepting real money. A late payment that cannot activate its hold is recorded for review.
 
 ## Set up Xendit Test Mode
 

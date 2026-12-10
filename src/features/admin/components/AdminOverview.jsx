@@ -31,8 +31,20 @@ export default function AdminOverview({ summary, pending, loading, onReview, onU
       waiting: loading || !listingQueue, error: listingQueue?.error, open: onListings,
       rows: (listingQueue?.data ?? []).map((row) => ({ id: row.id, name: [row.brand, row.model].filter(Boolean).join(' '), detail: row.category, date: row.moderation_submitted_at })) },
   ];
+  const metrics = [
+    { label: 'Identity reviews', value: summary?.pending_review, note: 'Awaiting decision', action: onReview },
+    { label: 'Listings to review', value: listingQueue?.count, note: 'Awaiting approval', action: onListings, waiting: !listingQueue },
+    { label: 'Approved submissions', value: summary?.approved, note: 'View approved', action: () => onReview(null, 'approved') },
+    { label: 'Rejected submissions', value: summary?.rejected, note: 'View rejected', action: () => onReview(null, 'rejected') },
+  ];
 
   return <div className="admin-overview">
+    <section className="overview-metrics" aria-label="Marketplace moderation summary" aria-busy={loading || !listingQueue}>
+      {metrics.map(({ label, value, note, action, waiting }) => <button className="overview-metric" type="button" key={label} onClick={action}>
+        <span className="overview-metric-copy"><span>{label}</span><strong>{loading || waiting || (label === 'Listings to review' && listingQueue?.error) ? '—' : formatNumber.format(value ?? 0)}</strong><small>{label === 'Listings to review' && listingQueue?.error ? 'Count unavailable' : note}</small></span>
+        <ArrowRight className="overview-metric-arrow" size={15} aria-hidden="true" />
+      </button>)}
+    </section>
     {queues.map(({ key, title, icon: Icon, count, waiting, error, open, rows }) => (
       <section key={key} className="overview-inbox" aria-labelledby={`overview-${key}`} aria-busy={waiting}>
         <header className="overview-queue-heading">

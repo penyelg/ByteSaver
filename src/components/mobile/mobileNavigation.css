@@ -33,7 +33,7 @@
   .member-shell--tabs {
     --mobile-tab-height: calc(92px + env(safe-area-inset-bottom, 0px));
     padding-bottom: var(--mobile-tab-height);
-    background: var(--shop-bg, #07100e);
+    background: var(--shop-surface, #0e231b);
   }
 
   .member-shell--tabs::after {
@@ -88,6 +88,16 @@
   .mobile-tabs a:focus-visible { outline:2px solid #71e681; outline-offset:2px; }
 
   .mobile-brand-row { justify-content: flex-end; margin-bottom: 10px; }
+
+  .member-shell:is([data-screen='sell'], [data-screen='reservations'], [data-screen='account'], [data-screen='payment']) .mobile-brand-row {
+    position: sticky;
+    z-index: 12;
+    top: 0;
+    min-height: 52px;
+    margin: 0 0 10px;
+    background: var(--shop-bg, #07100e);
+    border: 0;
+  }
 
   .mobile-brand {
     position: absolute;

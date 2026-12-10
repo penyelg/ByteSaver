@@ -162,6 +162,7 @@ Deno.serve(async (request) => {
           reservation.buyer_id === user.id
             ? reservation.checkout_url
             : null,
+        expiresAt: held ? reservation.expires_at : null,
       });
     }
 
